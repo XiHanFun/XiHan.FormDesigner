@@ -152,21 +152,21 @@ describe('<xh-form-renderer>：结构', () => {
       element.schema = documentOf([{ ...table, appearance: { ...table.appearance, rows: 1, columns: 3 }, regions: [cell] }])
     })
     const grid = renderer.querySelector('xh-grid')!
-    expect([grid.getAttribute('cols'), grid.getAttribute('rows')]).toEqual(['3', '1'])
+    expect([grid.getAttribute('columns'), grid.getAttribute('rows')]).toEqual(['3', '1'])
     expect(grid.querySelector('[data-xh-part="item"]')!.getAttribute('span')).toBe('3')
   })
 
-  it('表格布局显示格线时用栅格的 ruled，关掉 bordered 就不画', async () => {
+  it('表格布局显示格线时用栅格的 split，关掉 bordered 就不画', async () => {
     const { registry, ids } = setup()
     const table = container(registry, ids, 'table', [])
     const bordered = await mount((element) => {
       element.schema = documentOf([table])
     })
-    expect(bordered.querySelector('xh-grid')!.hasAttribute('ruled')).toBe(true)
+    expect(bordered.querySelector('xh-grid')!.hasAttribute('split')).toBe(true)
     const plain = await mount((element) => {
       element.schema = documentOf([{ ...table, appearance: { ...table.appearance, bordered: false } }])
     })
-    expect(plain.querySelector('xh-grid')!.hasAttribute('ruled')).toBe(false)
+    expect(plain.querySelector('xh-grid')!.hasAttribute('split')).toBe(false)
   })
 
   it('联动隐藏落在字段组的 hidden 上，条件变了随之显隐', async () => {
@@ -385,7 +385,7 @@ describe('<xh-form-renderer>：值与事件', () => {
 })
 
 describe('<xh-form-renderer>：列表容器', () => {
-  type FieldArray = HTMLElement & { value?: unknown[], movable?: boolean, updateComplete: Promise<boolean> }
+  type FieldArray = HTMLElement & { value?: unknown[], reorderable?: boolean, updateComplete: Promise<boolean> }
 
   function lines(): { document: FormDocument, note: StaticNode, list: ContainerNode } {
     const { registry, ids } = setup()
@@ -420,7 +420,7 @@ describe('<xh-form-renderer>：列表容器', () => {
   it('xh-field 包住 xh-field-array，标题是字段标签；一行一个 item，行内字段的路径带行号', async () => {
     const { renderer, array } = await mountLines({ lines: [{ name: '甲', qty: 1 }, { name: '乙', qty: 2 }] })
     expect(group(renderer, ['lines']).querySelector('xh-field > [data-xh-part="root"] > label')!.textContent).toBe('明细')
-    expect(array.movable).toBe(true)
+    expect(array.reorderable).toBe(true)
     expect(array.querySelector('[data-xh-part="table"]')).toBeNull()
     expect(items(array).map(item => item.querySelector('[data-xh-part="item-label"]')!.textContent)).toEqual(['1', '2'])
     expect(names(renderer, 2)).toEqual(['甲', '乙'])
@@ -720,10 +720,10 @@ describe('<xh-form-renderer>：标签字段', () => {
       element.values = { tags: ['甲', '乙'] }
       element.schema = documentOf([field(registry, ids, 'tags', 'tags', { data: { max: 5 } })])
     })
-    const element = group(renderer, ['tags']).querySelector('xh-tags-input') as HTMLElement & { value?: string[], max?: number, updateComplete: Promise<boolean> }
+    const element = group(renderer, ['tags']).querySelector('xh-tags-input') as HTMLElement & { value?: string[], maxTags?: number, updateComplete: Promise<boolean> }
     await element.updateComplete
     const items = (): Element[] => [...element.querySelectorAll('[data-scope="tags-input"][data-part="item"]')]
-    expect([element.value, element.max]).toEqual([['甲', '乙'], 5])
+    expect([element.value, element.maxTags]).toEqual([['甲', '乙'], 5])
     expect(items().map(item => item.getAttribute('value'))).toEqual(['甲', '乙'])
     element.dispatchEvent(new CustomEvent('value-change', { detail: { value: ['乙', '丙'] }, bubbles: true, composed: true }))
     expect(renderer.getFormData().tags).toEqual(['乙', '丙'])

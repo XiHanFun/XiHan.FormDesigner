@@ -68,7 +68,7 @@ export function createListShell(doc: Document, node: ContainerNode, size: FieldS
   const array = host(doc, 'xh-field-array')
   array.setAttribute('slot', 'control')
   if (node.data.movable !== false)
-    assign(array, 'movable', true)
+    assign(array, 'reorderable', true)
   let columns: readonly string[] | undefined
   if (TABLE_KINDS.has(node.kind)) {
     const children = node.regions[0]?.children ?? []

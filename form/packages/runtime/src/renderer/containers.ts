@@ -43,7 +43,7 @@ function hiding(element: HTMLElement): (state: NodeState) => void {
 
 const grid: ContainerBuilder = (doc, node) => {
   const element = host(doc, 'xh-grid')
-  attr(element, 'cols', '12')
+  attr(element, 'columns', '12')
   attr(element, 'gap', stringOf(node.appearance.gap))
   const root = make(doc, 'div', 'root')
   const slots = new Map<string, HTMLElement>()
@@ -121,9 +121,9 @@ const fieldset: ContainerBuilder = (doc, node) => {
 
 const table: ContainerBuilder = (doc, node) => {
   const element = host(doc, 'xh-grid')
-  attr(element, 'cols', String(numberOf(node.appearance.columns) ?? 1))
+  attr(element, 'columns', String(numberOf(node.appearance.columns) ?? 1))
   attr(element, 'rows', String(numberOf(node.appearance.rows) ?? 1))
-  attr(element, 'ruled', node.appearance.bordered === false ? undefined : '')
+  attr(element, 'split', node.appearance.bordered === false ? undefined : '')
   const root = make(doc, 'div', 'root')
   const slots = new Map<string, HTMLElement>()
   const cells = [...node.regions].sort((a, b) => (numberOf(a.props.row) ?? 0) - (numberOf(b.props.row) ?? 0) || (numberOf(a.props.column) ?? 0) - (numberOf(b.props.column) ?? 0))

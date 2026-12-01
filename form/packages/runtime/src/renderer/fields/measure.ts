@@ -43,7 +43,7 @@ export const ratingField: FieldRenderer = (context) => {
   assign(element, 'count', count)
   if (context.node.data.allowHalf === true)
     assign(element, 'allowHalf', true)
-  assign(element, 'allowClear', true)
+  assign(element, 'clearable', true)
   const ref: ContextRef = { current: context }
   on<{ value: number }>(element, 'value-change', detail => ref.current.setValue(detail.value > 0 ? detail.value : null))
   const update = (next: FieldRendererContext): void => {

@@ -111,7 +111,7 @@ export const pinField: FieldRenderer = (context) => {
 /** 标签：`xh-tags-input`，每个值一个标签，个数上限取 `max`。 */
 export const tagsField: FieldRenderer = (context) => {
   const element = host(context.document, 'xh-tags-input')
-  assign(element, 'max', numberOf(context.node.data.max))
+  assign(element, 'maxTags', numberOf(context.node.data.max))
   const ref: ContextRef = { current: context }
   on<{ value: string[] }>(element, 'value-change', detail => ref.current.setValue([...detail.value]))
   const update = (next: FieldRendererContext): void => {
