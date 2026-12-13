@@ -13,7 +13,7 @@
 
 ## 开始
 
-- [更新日志](https://form.docs.xihanfun.com/changelog): 本页记录 `@xihan-form/core`、`@xihan-form/runtime`、`@xihan-form/designer` 各版本使用者能感知的变更，每条标注 新增 / 修复 / 调整 / 移除。
+- [更新日志](https://form.docs.xihanfun.com/changelog): 只记录使用者能感知的变更，按 新增 / 调整 / 优化 / 修复 / 移除 排列，要动手的事写在各版的「升级须知」里。
 - [曦寒表单设计器](https://form.docs.xihanfun.com/): 框架无关的表单设计、渲染与校验
 - [介绍](https://form.docs.xihanfun.com/introduction): 曦寒表单设计器（XiHan.FormDesigner）是一款框架无关的表单设计器：以原生 Web Components 交付，可视化编辑表单模板，在业务页面里按模板渲染出带排布、校验、联动、异步选项与列表录入的表单。
 - [快速开始](https://form.docs.xihanfun.com/quickstart): 这一页在任意前端项目里装包、渲染一张表单并拿到提交的数据。
