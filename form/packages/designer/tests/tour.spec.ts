@@ -6,7 +6,7 @@ import { createDocument, createFormModel, createNode } from '@xihan-form/core'
 import { DEFAULT_FORM_DESIGNER_TRANSLATIONS } from '@xihan-form/runtime'
 import { createIdAllocator, DesignerExtensionError } from '@xihan-ui/designer-kit'
 import { defineXhElements } from '@xihan-ui/web-components/define'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createFormDesignerModel, defineFormDesigner, FORM_COMMANDS, FORM_DESIGNER_TAG } from '../src'
 
 defineXhElements()
@@ -20,11 +20,47 @@ const mounted: Element[] = []
 afterEach(() => {
   for (const element of mounted.splice(0))
     element.remove()
+  vi.unstubAllGlobals()
 })
 
-/** jsdom 不排版：给画布一个宽度，当作设计器显示着；0 是没显示。 */
+/** jsdom 不排版：给画布一个宽度。 */
 function setCanvasWidth(designer: XhFormDesigner, width: number): void {
   Object.defineProperty(designer.querySelector('[data-part="canvas"]')!, 'clientWidth', { configurable: true, value: width })
+}
+
+/** 给设计器自己一个尺寸、给画布一个宽度，当作设计器显示着。 */
+function place(designer: XhFormDesigner): void {
+  Object.defineProperties(designer, { clientWidth: { configurable: true, value: 1200 }, clientHeight: { configurable: true, value: 600 } })
+  setCanvasWidth(designer, 800)
+}
+
+/** 假的 ResizeObserver：用例调 resize(target) 时，通知观察着 target 的那几个。 */
+function stubResizeObserver(): (target: Element) => void {
+  const observers: { readonly targets: Set<Element>, readonly notify: () => void }[] = []
+  vi.stubGlobal('ResizeObserver', class {
+    readonly #targets = new Set<Element>()
+    constructor(callback: ResizeObserverCallback) {
+      observers.push({ targets: this.#targets, notify: () => callback([], this as unknown as ResizeObserver) })
+    }
+
+    observe(target: Element): void {
+      this.#targets.add(target)
+    }
+
+    unobserve(target: Element): void {
+      this.#targets.delete(target)
+    }
+
+    disconnect(): void {
+      this.#targets.clear()
+    }
+  })
+  return target => observers.filter(observer => observer.targets.has(target)).forEach(observer => observer.notify())
+}
+
+/** 等到下一帧。 */
+function nextFrame(): Promise<void> {
+  return new Promise(resolve => window.requestAnimationFrame(() => resolve()))
 }
 
 async function settle(designer: XhFormDesigner): Promise<void> {
@@ -44,9 +80,9 @@ async function mount(setup: (designer: XhFormDesigner) => void = () => {}): Prom
   return designer
 }
 
-/** 设计器显示出来：画布有了宽度，再走一轮更新。 */
+/** 设计器显示出来，再走一轮更新。 */
 async function show(designer: XhFormDesigner): Promise<XhFormDesigner> {
-  setCanvasWidth(designer, 800)
+  place(designer)
   designer.requestUpdate()
   await settle(designer)
   return designer
@@ -129,6 +165,30 @@ describe('新手引导', () => {
     designer.requestUpdate()
     await settle(designer)
     expect(tour.running).toBe(false)
+  })
+
+  it('放在没有尺寸的容器里时不开始：画布只剩内边距撑出的宽度，不算显示出来', async () => {
+    const designer = await mount()
+    setCanvasWidth(designer, 32)
+    designer.requestUpdate()
+    await settle(designer)
+    expect(tourOf(designer).running).toBe(false)
+    await show(designer)
+    expect(tourOf(designer).running).toBe(true)
+    tourOf(designer).stop()
+  })
+
+  it('画布的尺寸变化告知设计器显示出来了：等这一轮通知派发完，下一帧开始，不用先操作', async () => {
+    const resize = stubResizeObserver()
+    const designer = await mount()
+    place(designer)
+    resize(designer.querySelector('[data-part="canvas"]')!)
+    await settle(designer)
+    expect(tourOf(designer).running).toBe(false)
+    await nextFrame()
+    await settle(designer)
+    expect(tourOf(designer).running).toBe(true)
+    tourOf(designer).stop()
   })
 
   it('设置里记着走完、autoTour 为 false 或在预览态时不自动开始；startTour() 与命令 start-tour 照样能开', async () => {

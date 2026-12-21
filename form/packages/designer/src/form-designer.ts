@@ -381,7 +381,7 @@ export class XhFormDesigner extends XhReactiveElement {
   #autoTourChecked = false
   /** 引导等着自动开始：设计器显示出来就开始。 */
   #autoTourPending = false
-  /** 画布或选中工具条的尺寸变了、工具条换了位置重新观察时，重新摆选中工具条；画布有了宽度时开始待开始的引导。 */
+  /** 画布或选中工具条的尺寸变了、工具条换了位置重新观察时，重新摆选中工具条；有待开始的引导时下一帧看能不能开始。 */
   #canvasResize: ResizeObserver | undefined
 
   constructor() {
@@ -601,7 +601,9 @@ export class XhFormDesigner extends XhReactiveElement {
     if (Observer !== undefined && this.#canvasResize === undefined) {
       this.#canvasResize = new Observer(() => {
         this.#placeNodeToolbar()
-        this.#startPendingTour()
+        // 有待开始的引导：等这一轮 ResizeObserver 派发完，下一帧再看
+        if (this.#autoTourPending)
+          this.ownerDocument.defaultView?.requestAnimationFrame(() => this.#startPendingTour())
       })
       this.#canvasResize.observe(parts.canvas)
       this.#canvasResize.observe(parts.nodeToolbar)
@@ -695,12 +697,14 @@ export class XhFormDesigner extends XhReactiveElement {
   }
 
   /**
-   * 有待开始的引导、设计器在设计态且显示着（画布有宽度）时，等这一轮更新落定后开始；
+   * 有待开始的引导、设计器在设计态且显示着（自己有宽高、画布铺好了）时，等这一轮更新落定后开始；
    * 到那时 autoTour 关了、设置里记着走完或引导已经开着就不开。
    */
   #startPendingTour(): void {
     const parts = this.#parts
-    if (!this.#autoTourPending || parts === undefined || !this.isConnected || (this.mode ?? 'design') !== 'design' || parts.canvas.clientWidth === 0)
+    if (!this.#autoTourPending || parts === undefined || !this.isConnected || (this.mode ?? 'design') !== 'design')
+      return
+    if (this.clientWidth === 0 || this.clientHeight === 0 || parts.canvas.clientWidth === 0)
       return
     this.#autoTourPending = false
     void this.updateComplete.then(() => {
