@@ -14,6 +14,7 @@ import { setXhConfig } from '@xihan-ui/web-components'
 import { defineXhElements } from '@xihan-ui/web-components/define'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createFormDesignerModel, defineFormDesigner, FORM_DESIGNER_HELP_URL, FORM_DESIGNER_PANELS, FORM_DESIGNER_TAG } from '../src'
+import { hidePanel, panelTool } from './helpers'
 
 defineXhElements()
 defineFormDesigner()
@@ -297,7 +298,7 @@ describe('<xh-form-designer>：编辑', () => {
     expect(key(item, { key: 'z', ctrlKey: true }).defaultPrevented).toBe(true)
     expect(findNode(designer.schema, inner.id)).toBeDefined()
     designer.select({ nodes: [name.id] })
-    const inspector = designer.querySelector('[data-part="inspector-tabs"]')!
+    const inspector = designer.querySelector('[data-part="inspector"]')!
     key(inspector, { key: 'd', ctrlKey: true })
     expect(designer.schema.children).toHaveLength(3)
     key(item, { key: 'Delete' })
@@ -386,18 +387,20 @@ describe('<xh-form-designer>：面板与模式', () => {
     expect(changes).toEqual([])
   })
 
-  it('面板登记带图标与缺省的栏：物料与页面结构在左栏（页面结构在物料下面）、属性在右栏、问题在下栏', async () => {
+  it('面板登记带图标与缺省的栏：物料与页面结构在左栏（页面结构在物料后面）、属性与两块规则在右栏、问题在下栏', async () => {
     const designer = await mount(() => {})
     const frame = designer.querySelector('xh-designer-frame')!
     const entries = frame.panelEntries()
     expect(entries.map(entry => [entry.name, entry.dock, entry.icon !== undefined])).toEqual([
       ['palette', 'start', true],
       ['properties', 'end', true],
+      ['validation', 'end', true],
+      ['linkage', 'end', true],
       ['issues', 'bottom', true],
       ['outline', 'start', true],
       ['history', 'end', true],
     ])
-    expect(frame.resolvedLayout.docks).toMatchObject({ start: ['palette', 'outline'], end: ['properties', 'history'], bottom: ['issues'] })
+    expect(frame.resolvedLayout.docks).toMatchObject({ start: ['palette', 'outline'], end: ['properties', 'validation', 'linkage', 'history'], bottom: ['issues'] })
     expect(entries.find(entry => entry.name === 'history')!.shown).toBe(false)
     expect(entries.find(entry => entry.name === 'outline')!.label).toBe('Structure')
   })
@@ -457,10 +460,16 @@ describe('<xh-form-designer>：面板与模式', () => {
   })
 })
 
-describe('<xh-form-designer>：面板卡片', () => {
+describe('<xh-form-designer>：外框面板', () => {
   const T = DEFAULT_FORM_DESIGNER_TRANSLATIONS
 
-  it('物料、属性与问题画成卡片：面板头写标题与帮助，属性的副标题随选中换，三个零件只画内容', async () => {
+  it('左、右、下三栏各一个面板，停在一栏的面板都是它的选项卡：校验规则、联动规则与属性并排', async () => {
+    const designer = await mount(() => {})
+    const tabs = (dock: string): (string | null)[] => Array.from(designer.querySelectorAll(`[data-part="dock"][data-dock="${dock}"] [data-xh-part="trigger"][value]`), node => node.textContent)
+    expect(['start', 'end', 'bottom'].map(tabs)).toEqual([[T.palette, 'Structure'], [T.properties, T.validationTab, T.linkageTab], [T.issues]])
+  })
+
+  it('物料、属性与问题写标题与帮助，属性的副标题随选中换，规则面板只在选中单个节点时写它；三个零件只画内容', async () => {
     const { document, name } = sample()
     const designer = await mount((element) => {
       element.schema = document
@@ -473,8 +482,11 @@ describe('<xh-form-designer>：面板卡片', () => {
     designer.select({ nodes: [name.id] })
     await settle(designer)
     expect(region('properties').subtitle).toBe(T.nodeTag('text', 'name'))
-    expect(frame.querySelector('[data-region="properties"] [data-part="panel-subtitle"]')!.textContent).toBe(T.nodeTag('text', 'name'))
-    expect(frame.querySelector('[data-region="properties"] [data-part="panel-body"] > [data-part="inspector-tabs"]')).not.toBeNull()
+    expect(panelTool(designer, 'properties', 'panel-subtitle')!.textContent).toBe(T.nodeTag('text', 'name'))
+    expect(['validation', 'linkage'].map(named => [region(named).title, region(named).help, region(named).subtitle])).toEqual([[T.validationTab, T.validationHelp, T.nodeTag('text', 'name')], [T.linkageTab, T.linkageHelp, T.nodeTag('text', 'name')]])
+    designer.select({ nodes: [] })
+    await settle(designer)
+    expect(['validation', 'linkage'].map(named => region(named).subtitle)).toEqual([undefined, undefined])
     expect(['catalog', 'inspector', 'problems'].map(part => designer.querySelector<HTMLElement & { headless?: boolean }>(`[data-part="${part}"]`)!.headless)).toEqual([true, true, true])
   })
 
@@ -537,7 +549,7 @@ describe('<xh-form-designer>：面板卡片', () => {
     }
   })
 
-  it('「面板」点开一张锚在按钮上的菜单，列出物料、属性、问题与页面结构，勾选的显示；点一项开关它，布局写进设置并派发 settings-change', async () => {
+  it('「面板」点开一张锚在按钮上的菜单，列出全部面板，勾选的显示；点一项开关它，布局写进设置并派发 settings-change', async () => {
     const designer = await mount(() => {})
     const button = designer.querySelector<HTMLButtonElement>('[data-part="command-bar"] button[value="panels"]')!
     button.click()
@@ -545,8 +557,8 @@ describe('<xh-form-designer>：面板卡片', () => {
     type MenuHost = HTMLElement & { open?: boolean, anchor?: HTMLElement | null, collection?: readonly { value: string }[], checkboxValue?: readonly string[] }
     const menu = designer.querySelector<MenuHost>('[data-part="command-bar"] xh-menu')!
     expect([menu.open, menu.anchor]).toEqual([true, button])
-    expect(menu.collection!.map(item => item.value).filter(value => value.startsWith('item:'))).toEqual(['item:palette', 'item:properties', 'item:issues', 'item:outline', 'item:history'])
-    expect(menu.checkboxValue).toEqual(['item:palette', 'item:properties', 'item:issues', 'item:outline'])
+    expect(menu.collection!.map(item => item.value).filter(value => value.startsWith('item:'))).toEqual(['item:palette', 'item:properties', 'item:validation', 'item:linkage', 'item:issues', 'item:outline', 'item:history'])
+    expect(menu.checkboxValue).toEqual(['item:palette', 'item:properties', 'item:validation', 'item:linkage', 'item:issues', 'item:outline'])
     const changes = events(designer, 'settings-change')
     const hidden = (): readonly string[] | undefined => (designer.settings?.[DESIGNER_SETTING_KEYS.layout] as { hidden?: readonly string[] } | undefined)?.hidden
     window.document.querySelector<HTMLElement>('[data-scope="menu"][data-part="item"][data-value="item:palette"]')!.click()
@@ -554,7 +566,7 @@ describe('<xh-form-designer>：面板卡片', () => {
     expect(changes.map(change => change.key)).toEqual([DESIGNER_SETTING_KEYS.layout])
     expect(changes[0]!.settings).toBe(designer.settings)
     expect(hidden()).toEqual(['history', 'palette'])
-    expect(menu.checkboxValue).toEqual(['item:properties', 'item:issues', 'item:outline'])
+    expect(menu.checkboxValue).toEqual(['item:properties', 'item:validation', 'item:linkage', 'item:issues', 'item:outline'])
     window.document.querySelector<HTMLElement>('[data-scope="menu"][data-part="item"][data-value="item:palette"]')!.click()
     await settle(designer)
     expect(hidden()).toEqual(['history'])
@@ -581,28 +593,26 @@ describe('<xh-form-designer>：面板卡片', () => {
     })
     const frame = designer.querySelector('xh-designer-frame')!
     expect(frame.showsPanel('issues')).toBe(false)
-    expect(frame.panelEntries().map(entry => entry.name)).toEqual(['palette', 'properties', 'outline', 'history'])
-    expect(designer.querySelector<HTMLButtonElement>('[data-region="palette"] [data-part="panel-close"]')!.hidden).toBe(false)
+    expect(frame.panelEntries().map(entry => entry.name)).toEqual(['palette', 'properties', 'validation', 'linkage', 'outline', 'history'])
+    expect(panelTool(designer, 'palette', 'panel-menu-trigger')!.hidden).toBe(false)
     designer.settingsPolicy = { 'layout.panels': 'locked' }
     await settle(designer)
     expect(frame.showsPanel('issues')).toBe(true)
-    expect(designer.querySelector<HTMLButtonElement>('[data-region="palette"] [data-part="panel-close"]')!.hidden).toBe(true)
+    expect(panelTool(designer, 'palette', 'panel-menu-trigger')!.hidden).toBe(true)
   })
 
-  it('点面板头的关闭钮：隐藏这块面板，整份布局写进设置的 layout.panels 并派发 settings-change，外框的 layout-change 不冒出设计器', async () => {
+  it('面板「更多」菜单里隐藏这块面板：整份布局写进设置的 layout.panels 并派发 settings-change，外框的 layout-change 不冒出设计器', async () => {
     const designer = await mount(() => {})
     const frame = designer.querySelector('xh-designer-frame')!
     const bubbled: string[] = []
     window.document.body.addEventListener('layout-change', event => bubbled.push((event.target as Element).localName))
     const changes = events(designer, 'settings-change')
-    designer.querySelector<HTMLButtonElement>('[data-region="palette"] [data-part="panel-close"]')!.click()
-    await settle(designer)
+    await hidePanel(designer, 'palette')
     expect(changes.map(change => change.key)).toEqual([DESIGNER_SETTING_KEYS.layout])
     expect(changes[0]!.value).toEqual(frame.resolvedLayout)
     expect(frame.showsPanel('palette')).toBe(false)
     expect(bubbled).toEqual([])
-    designer.querySelector<HTMLButtonElement>('[data-region="issues"] [data-part="panel-close"]')!.click()
-    await settle(designer)
+    await hidePanel(designer, 'issues')
     const saved = designer.settings!
     expect(saved[DESIGNER_SETTING_KEYS.layout]).toMatchObject({ hidden: ['history', 'palette', 'issues'] })
     const again = await mount((element) => {
@@ -818,14 +828,14 @@ describe('<xh-form-designer>：问题列表', () => {
     expect([issue(name.id), issue(region), issue(inner.id)]).toEqual([null, null, 'error'])
   })
 
-  it('错误、警告数在问题卡片的面板头里，零件自己的头部不再画；再给 extensions 赋值两次后仍在文档里', async () => {
+  it('错误、警告数在问题选项卡的操作钮里，零件自己的头部不再画；再给 extensions 赋值两次后仍在文档里', async () => {
     const { document, name } = sample()
     const designer = await mount((element) => {
       element.schema = document
     })
     designer.execute([{ type: 'setKey', nodeId: name.id, key: '1bad' }])
     await settle(designer)
-    const filter = (): HTMLElement => designer.querySelector<HTMLElement>('[data-region="issues"] [data-part="panel-actions"] > [data-part="filter"]')!
+    const filter = (): HTMLElement => panelTool(designer, 'issues', 'panel-actions')!.querySelector<HTMLElement>(':scope > [data-part="filter"]')!
     expect(filter().querySelector('button[value="error"]')!.textContent).toBe('1 error')
     // JSON 编辑框里另有一份问题列表，自己画头部；这里只看问题面板那一份
     expect(designer.querySelector('xh-designer-issues[data-part="problems"]')).not.toBeNull()
@@ -1178,7 +1188,7 @@ describe('<xh-form-designer>：菜单栏', () => {
     expect(menubar.checkboxValue).toEqual(['view/design', 'view/width-full'])
     const view = menubar.collection!.find(node => node.value === 'view')!.items!
     const panels = view.find(item => item.value === 'view/panels')!
-    expect(panels.checkboxValue).toEqual(['view/panels/item:palette', 'view/panels/item:properties', 'view/panels/item:issues', 'view/panels/item:outline'])
+    expect(panels.checkboxValue).toEqual(['view/panels/item:palette', 'view/panels/item:properties', 'view/panels/item:validation', 'view/panels/item:linkage', 'view/panels/item:issues', 'view/panels/item:outline'])
     const appearance = view.find(item => item.value === 'view/appearance')!
     const toggles = ['show-toolbar', 'show-status-bar'].map(id => `view/appearance/command:${id}`)
     expect([appearance.children!.map(child => [child.value, child.kind]), appearance.checkboxValue]).toEqual([toggles.map(value => [value, 'checkbox']), toggles])
@@ -1409,20 +1419,22 @@ describe('<xh-form-designer>：拖动工具', () => {
   })
 })
 
-describe('<xh-form-designer>：规则页签', () => {
-  it('单选字段时校验与联动页签可用；从菜单加规则、改参数、删掉；选空白时回到属性页签', async () => {
+describe('<xh-form-designer>：规则面板', () => {
+  it('单选字段时能加校验与联动规则；从菜单加规则、改参数、删掉；没选中、选中的种类没有这类规则时写明原因、不给加', async () => {
     const { document, name } = sample()
     const designer = await mount((element) => {
       element.schema = document
     })
-    const tabs = designer.querySelector('[data-part="inspector-tabs"]') as HTMLElement & { value?: string }
-    const trigger = (tab: string): HTMLButtonElement => tabs.querySelector<HTMLButtonElement>(`button[value="${tab}"]`)!
+    const T = DEFAULT_FORM_DESIGNER_TRANSLATIONS
+    const state = (list: string): [string | null, HTMLElement['hidden']] => {
+      const element = designer.querySelector(`[data-part="rule-list"][data-list="${list}"]`)!
+      return [element.querySelector('[data-part="rule-empty"]')!.textContent, element.querySelector<HTMLElement>('[data-part="rule-add"]')!.hidden]
+    }
     const rules = (): unknown[] => [...(findNode(designer.schema, name.id)!.node as FieldNode).validation]
-    expect([trigger('validation').disabled, trigger('linkage').disabled]).toEqual([true, true])
+    expect([state('validation'), state('linkage')]).toEqual([[T.rulesNoSelection, true], [T.rulesNoSelection, true]])
     designer.select({ nodes: [name.id] })
     await settle(designer)
-    expect([trigger('validation').disabled, trigger('linkage').disabled]).toEqual([false, false])
-    tabs.value = 'validation'
+    expect([state('validation'), state('linkage')]).toEqual([[T.noRules, false], [T.noRules, false]])
     const list = designer.querySelector('[data-part="rule-list"][data-list="validation"]')!
     list.querySelector('xh-menu')!.dispatchEvent(new CustomEvent('item-select', { bubbles: true, detail: { value: 'length' } }))
     expect(rules()).toEqual([{ id: expect.any(String), kind: 'length' }])
@@ -1435,9 +1447,13 @@ describe('<xh-form-designer>：规则页签', () => {
     expect(rules()).toEqual([{ id, kind: 'length', min: 2 }])
     panel.querySelector<HTMLButtonElement>('[data-part="rule-remove"] button')!.click()
     expect(rules()).toEqual([])
+    const text = designer.addNode('divider')!
+    designer.select({ nodes: [text.id] })
+    await settle(designer)
+    expect([state('validation'), state('linkage')]).toEqual([[T.rulesUnsupported, true], [T.noRules, false]])
     designer.select({ nodes: [] })
     await settle(designer)
-    expect(tabs.value).toBe('properties')
+    expect(state('validation')).toEqual([T.rulesNoSelection, true])
   })
 
   it('联动规则的条件与赋值用表达式输入框：输入写回规则，补全列出可引用的名字，编译问题由输入框报出', async () => {
@@ -1447,8 +1463,7 @@ describe('<xh-form-designer>：规则页签', () => {
     })
     designer.select({ nodes: [name.id] })
     await settle(designer)
-    const tabs = designer.querySelector('[data-part="inspector-tabs"]') as HTMLElement & { value?: string }
-    tabs.value = 'linkage'
+    designer.querySelector('xh-designer-frame')!.activatePanel('linkage')
     const list = designer.querySelector('[data-part="rule-list"][data-list="linkage"]')!
     list.querySelector('xh-menu')!.dispatchEvent(new CustomEvent('item-select', { bubbles: true, detail: { value: 'assign' } }))
     await settle(designer)
@@ -1469,7 +1484,6 @@ describe('<xh-form-designer>：规则页签', () => {
     const rule = (): unknown => (findNode(designer.schema, name.id)!.node as FieldNode).linkage[0]
     expect(rule()).toEqual({ id: expect.any(String), action: 'assign', when: 'name ==' })
     await settle(designer)
-    expect(tabs.value).toBe('linkage')
     await panel.updateComplete
     expect((panel.errors ?? []).filter(error => error.path[0] === 'when')).toEqual([])
     field.dispatchEvent(new FocusEvent('blur'))

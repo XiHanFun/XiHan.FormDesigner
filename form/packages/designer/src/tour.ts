@@ -23,7 +23,7 @@ export const FORM_TOUR_STEPS: readonly DesignerTourStep<FormDesignerContext>[] =
   },
   {
     id: 'form.rules',
-    target: { panel: 'properties', part: 'inspector-tabs' },
+    target: { panel: 'validation' },
     order: 110,
     title: ({ translations }) => translations.tour.rulesTitle,
     description: ({ translations }) => translations.tour.rulesDescription,

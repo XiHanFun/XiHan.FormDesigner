@@ -9,12 +9,12 @@
 import type { FormDocument, KindRegistry } from '@xihan-form/core'
 import type { FormDesignerTranslations } from '@xihan-form/runtime'
 import type { DesignerCommand } from '@xihan-ui/designer-kit'
-import type { DesignerCommandsTranslations, DesignerSettings, XhDesignerFrameElement } from '@xihan-ui/designer-shell'
+import type { DesignerCommandsTranslations, DesignerFrameRegion, DesignerSettings, XhDesignerFrameElement } from '@xihan-ui/designer-shell'
 import type { FormSelection } from './editor'
 import type { XhFormDesigner } from './form-designer'
 import type { FormDesignerInternals } from './internals'
 import { findNode, findRegion, mergeTableCells, removeTableLine } from '@xihan-form/core'
-import { designerHistoryCommands, designerPanelCommands, designerShellCommands } from '@xihan-ui/designer-shell'
+import { DESIGNER_FRAME_REGIONS, designerHistoryCommands, designerPanelCommands, designerShellCommands } from '@xihan-ui/designer-shell'
 import { ArrowDownIcon, ArrowUpIcon, CircleHelpIcon, ClipboardIcon, CopyIcon, CopyPlusIcon, CornerLeftUpIcon, EraserIcon, EyeIcon, FileCodeIcon, HandIcon, InfoIcon, MapIcon, MonitorIcon, PanelLeftIcon, PencilIcon, RedoIcon, SaveIcon, ScissorsIcon, SettingsIcon, SmartphoneIcon, SquareDashedIcon, TableCellsMergeIcon, TableCellsSplitIcon, TableColumnInsertLeftIcon, TableColumnInsertRightIcon, TableColumnRemoveIcon, TableRowInsertAboveIcon, TableRowInsertBelowIcon, TableRowRemoveIcon, TabletIcon, TrashIcon, UndoIcon } from '@xihan-ui/icons'
 import { internalsOf } from './internals'
 
@@ -46,9 +46,16 @@ export const FORM_DESIGNER_PANELS = {
   palette: 'palette',
   outline: 'outline',
   properties: 'properties',
+  validation: 'validation',
+  linkage: 'linkage',
   issues: 'issues',
   history: 'history',
 } as const
+
+/** 外框的命名区：外框的缺省区，另在属性后面接校验规则与联动规则，三张选项卡同在右栏。 */
+export const FORM_FRAME_REGIONS: readonly DesignerFrameRegion[] = Object.freeze(DESIGNER_FRAME_REGIONS.flatMap((region): DesignerFrameRegion[] => region.name === FORM_DESIGNER_PANELS.properties
+  ? [region, { name: FORM_DESIGNER_PANELS.validation, position: region.position }, { name: FORM_DESIGNER_PANELS.linkage, position: region.position }]
+  : [region]))
 
 /** 表格布局容器的种类，表格命令只认它。 */
 const TABLE_KIND = 'table'
@@ -303,5 +310,5 @@ export const FORM_COMMANDS: readonly FormDesignerCommand[] = Object.freeze([
     icons: { save: SaveIcon, panels: PanelLeftIcon, settings: SettingsIcon, help: CircleHelpIcon, startTour: MapIcon, editJson: FileCodeIcon, panTool: HandIcon, about: InfoIcon, appearance: EyeIcon },
   }),
   // 页面结构与历史记录是内置扩展登记的面板，它们的开关命令随扩展面板一起生成
-  ...designerPanelCommands<FormDesignerContext>({ panels: [FORM_DESIGNER_PANELS.palette, FORM_DESIGNER_PANELS.properties, FORM_DESIGNER_PANELS.issues], frame: context => context.frame }),
+  ...designerPanelCommands<FormDesignerContext>({ panels: [FORM_DESIGNER_PANELS.palette, FORM_DESIGNER_PANELS.properties, FORM_DESIGNER_PANELS.validation, FORM_DESIGNER_PANELS.linkage, FORM_DESIGNER_PANELS.issues], frame: context => context.frame }),
 ] satisfies FormDesignerCommand[])

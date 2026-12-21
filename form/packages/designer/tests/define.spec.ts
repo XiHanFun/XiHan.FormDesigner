@@ -44,7 +44,7 @@ it('只调 defineFormDesigner，画布、工具栏、右键菜单、规则页签
   const field = children.find(node => node.type === 'field')!
   designer.select({ nodes: [field.id] })
   await settle(designer)
-  ;(designer.querySelector('[data-part="inspector-tabs"]') as HTMLElement & { value?: string }).value = 'validation'
+  designer.querySelector('xh-designer-frame')!.activatePanel('validation')
   designer.querySelector(`[data-node-id="${field.id}"]`)!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 }))
   await settle(designer)
   expect(designer.querySelector('[data-part="node-toolbar"] xh-toolbar')).not.toBeNull()

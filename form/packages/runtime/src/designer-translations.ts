@@ -96,11 +96,15 @@ export interface FormDesignerTranslations {
   readonly properties: string
   /** 问题列表的标题。 */
   readonly issues: string
-  /** 物料面板头的帮助。 */
+  /** 物料面板的帮助。 */
   readonly paletteHelp: string
-  /** 属性面板头的帮助。 */
+  /** 属性面板的帮助。 */
   readonly propertiesHelp: string
-  /** 问题列表面板头的帮助。 */
+  /** 校验规则面板的帮助。 */
+  readonly validationHelp: string
+  /** 联动规则面板的帮助。 */
+  readonly linkageHelp: string
+  /** 问题列表的帮助。 */
   readonly issuesHelp: string
   /** 选中上一级命令。 */
   readonly selectParent: string
@@ -122,11 +126,11 @@ export interface FormDesignerTranslations {
   readonly statusFields: (count: number) => string
   /** 状态栏：选中多项时写已选的个数。 */
   readonly statusSelected: (count: number) => string
-  /** 属性区的「属性」页签。 */
+  /** @deprecated 「属性」选项卡的文字取 `properties`，这一条不再显示。 */
   readonly propertiesTab: string
-  /** 属性区的「校验」页签。 */
+  /** 校验规则面板的标题。 */
   readonly validationTab: string
-  /** 属性区的「联动」页签。 */
+  /** 联动规则面板的标题。 */
   readonly linkageTab: string
   /** 画布为空时的提示。 */
   readonly emptyCanvas: string
@@ -174,6 +178,10 @@ export interface FormDesignerTranslations {
   readonly ruleAction: string
   /** 还没有规则时的提示。 */
   readonly noRules: string
+  /** 校验规则、联动规则面板：没有选中单个组件时的提示。 */
+  readonly rulesNoSelection: string
+  /** 校验规则、联动规则面板：选中的组件没有这类规则时的提示。 */
+  readonly rulesUnsupported: string
   /** 表达式补全里运行时变量 `$value` 的说明。 */
   readonly variableValue: string
   /** 表达式补全里运行时变量 `$row` 的说明。 */

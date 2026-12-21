@@ -11,7 +11,7 @@ description: 改 XiHan.FormDesigner 的校验规则、联动规则、表达式�
 
 - 规则的类型在 `form/packages/core/src/schema.ts`：校验 `required`、`accepted`、`length`、`range`、`pattern`、`expression`；联动 `show` / `hide`、`enable` / `disable`、`require` / `optional`、`assign`。
 - 每个种类适用哪些校验规则在 `core/src/registry/builtin-fields.ts`（如布尔值字段只有 `required`、`accepted`、`expression`）；写了不适用的规则，模板自检报 `rule.notApplicable`。
-- 自检在 `core/src/validate-document.ts`，取值校验在 `core/src/validate-values.ts`，联动在 `core/src/linkage.ts`，可引用的名字由 `core/src/bindings.ts` 从模板算出；设计器的规则页签在 `designer/src/rules.ts`、`rule-lists.ts`、`expression-editor.ts`。
+- 自检在 `core/src/validate-document.ts`，取值校验在 `core/src/validate-values.ts`，联动在 `core/src/linkage.ts`，可引用的名字由 `core/src/bindings.ts` 从模板算出；设计器的两块规则面板在 `designer/src/rules.ts`、`rule-lists.ts`、`expression-editor.ts`。
 - 加一种规则要一起改：类型、适用表、自检、取值校验、语言包里的缺省提示（每种语言）、设计器的规则编辑；`docs/` 跑 `pnpm gen` 更新参考页，附变更集。
 
 ## 表达式怎么接

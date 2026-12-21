@@ -9,6 +9,7 @@ import { defineXhElements } from '@xihan-ui/web-components/define'
 import { afterEach, describe, expect, it } from 'vitest'
 import { version } from '../package.json'
 import { defineFormDesigner, FORM_DESIGNER_TAG, FORM_DESIGNER_VERSION, FORM_TOOLBAR_LAYOUT } from '../src'
+import { hidePanel } from './helpers'
 
 defineXhElements()
 defineFormDesigner()
@@ -208,8 +209,7 @@ describe('<xh-form-designer>：设置', () => {
     await designer.updateComplete
     await frame.updateComplete
     expect(frame.showsPanel('status')).toBe(false)
-    frame.querySelector<HTMLButtonElement>('[data-region="palette"] [data-part="panel-close"]')!.click()
-    await designer.updateComplete
+    await hidePanel(designer, 'palette')
     expect(designer.settings!['general.statusBar']).toBe(false)
     expect(designer.settings!['layout.panels']).toMatchObject({ hidden: ['history', 'palette'] })
     designer.settings = { 'layout.panels': designer.settings!['layout.panels']! }

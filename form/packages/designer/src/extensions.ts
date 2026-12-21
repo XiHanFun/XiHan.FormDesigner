@@ -15,8 +15,8 @@ import type { FormDropTarget } from './editor'
 import type { FormPropertyEditor } from './properties'
 import { createFormRuntimeModel } from '@xihan-form/runtime'
 import { DesignerExtensionError, extensionCommands, extensionEditors } from '@xihan-ui/designer-kit'
-import { collectMenubarMenus, collectPaletteSources, collectSettingsSections, collectTourSteps, DESIGNER_FRAME_REGIONS, designerMenubarMenus, designerPanelCommands } from '@xihan-ui/designer-shell'
-import { FORM_COMMANDS } from './commands'
+import { collectMenubarMenus, collectPaletteSources, collectSettingsSections, collectTourSteps, designerMenubarMenus, designerPanelCommands } from '@xihan-ui/designer-shell'
+import { FORM_COMMANDS, FORM_FRAME_REGIONS } from './commands'
 import { FORM_HISTORY_PANEL } from './history-panel'
 import { FORM_KIND_ICONS } from './kind-icons'
 import { FORM_OUTLINE_PANEL } from './outline'
@@ -77,7 +77,7 @@ function collectKindIcons(extensions: readonly FormDesignerExtension[]): Map<str
  * 扩展自己登记了同名命令时抛命令冲突，都是 DesignerExtensionError。
  */
 function withPanelCommands(commands: DesignerCommandTable<FormDesignerContext>, extensions: readonly FormDesignerExtension[]): DesignerCommandTable<FormDesignerContext> {
-  const owners = new Map<string, string>(DESIGNER_FRAME_REGIONS.map(region => [region.name, 'builtin']))
+  const owners = new Map<string, string>(FORM_FRAME_REGIONS.map(region => [region.name, 'builtin']))
   const panels: string[] = []
   for (const extension of extensions) {
     for (const { region } of extension.panels ?? []) {

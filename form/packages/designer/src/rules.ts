@@ -3,7 +3,7 @@
  * Licensed under the MIT License. See LICENSE in the project root for license information.
  */
 
-// 校验规则与联动规则页签的数据：每条规则在属性面板里是一个编辑对象，按规则种类或联动动作列出参数；
+// 校验规则与联动规则两块面板的数据：每条规则是一个编辑对象，按规则种类或联动动作列出参数；
 // 面板的写入换成整条规则；规则上的结构问题落到对应参数上。
 
 import type { FormDocument, FormNode, FormSchemaIssue, KindRegistry, LinkageAction, LinkageRule, RuleList, ValidationKind, ValidationRule } from '@xihan-form/core'
@@ -100,7 +100,7 @@ export function ruleTarget(node: FormNode, list: RuleList, rule: FormRule): Desi
   return { kind: RULE_TARGET_KIND, id: rule.id, value: rule as unknown as JsonValue, descriptors: ruleDescriptors(node, list, rule) }
 }
 
-/** 规则卡片的标题：校验规则的种类名，或联动动作名。 */
+/** 一条规则的标题：校验规则的种类名，或联动动作名。 */
 export function ruleTitle(list: RuleList, rule: FormRule, t: FormDesignerTranslations): string {
   return list === 'validation' ? t.ruleKind((rule as ValidationRule).kind) : t.linkageAction((rule as LinkageRule).action)
 }

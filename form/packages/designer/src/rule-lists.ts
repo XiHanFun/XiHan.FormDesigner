@@ -3,7 +3,7 @@
  * Licensed under the MIT License. See LICENSE in the project root for license information.
  */
 
-// 校验规则与联动规则两个页签的内容：每条规则一张 <xh-designer-properties>，标题是规则种类或联动动作，
+// 校验规则与联动规则两块面板的内容：每条规则一张 <xh-designer-properties>，标题是规则种类或联动动作，
 // 头部带删除钮；列表末尾是「添加规则」菜单。规则卡片按规则 id 复用，编辑中的字段不丢焦点。
 // 表达式参数用 <xh-expression-input> 编辑，各卡片共用同一张编辑器表。
 
@@ -90,12 +90,12 @@ export class RuleLists {
     this.#lists = { validation: this.#build('validation'), linkage: this.#build('linkage') }
   }
 
-  /** 页签内容：一个规则列表的根节点。 */
+  /** 面板内容：一个规则列表的根节点。 */
   element(list: RuleList): HTMLElement {
     return this.#lists[list].element
   }
 
-  /** 按选中的节点重排两个列表；node 为 undefined 时清空。 */
+  /** 按选中的节点重排两个列表；node 为 undefined 时清空，换成先选中一个字段的提示；选中的种类没有这类规则时也写明。 */
   sync(document: FormDocument, node: FormNode | undefined, issues: readonly FormSchemaIssue[]): void {
     this.#document = document
     this.#node = node
@@ -103,7 +103,8 @@ export class RuleLists {
     for (const list of LISTS) {
       const parts = this.#lists[list]
       const rules = node === undefined ? [] : rulesOf(node, list)
-      const choices = node === undefined || !hasRuleList(node, list, this.#host.registry()) ? [] : ruleChoices(node, list, this.#host.registry())
+      const supported = node !== undefined && hasRuleList(node, list, this.#host.registry())
+      const choices = supported ? ruleChoices(node, list, this.#host.registry()) : []
       const errors = node === undefined ? new Map() : ruleErrors(document, node, list, issues, issue => t.issue(issue))
       const used = new Set<string>()
       const panels = rules.map((rule) => {
@@ -131,7 +132,7 @@ export class RuleLists {
           parts.panels.delete(id)
         }
       }
-      setText(parts.empty, t.noRules)
+      setText(parts.empty, node === undefined ? t.rulesNoSelection : supported ? t.noRules : t.rulesUnsupported)
       parts.empty.hidden = rules.length > 0
       setText(parts.addLabel, t.addRule)
       parts.add.hidden = this.#host.readonly() || choices.length === 0

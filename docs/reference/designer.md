@@ -104,7 +104,7 @@
 设计器的面板 id：宿主写 defaultLayout、settingsPolicy（layout.panels.&lt;面板 id&gt;）时用；每块面板有一条开关命令 panel:&lt;面板 id&gt;。
 
 ```ts
-const FORM_DESIGNER_PANELS = { palette: 'palette', outline: 'outline', properties: 'properties', issues: 'issues', history: 'history' } as const
+const FORM_DESIGNER_PANELS = { palette: 'palette', outline: 'outline', properties: 'properties', validation: 'validation', linkage: 'linkage', issues: 'issues', history: 'history' } as const
 ```
 
 ### FormSchemaChangeKind {#formschemachangekind}
@@ -194,9 +194,11 @@ type FormDesignerCommand = DesignerCommand<FormDesignerContext>
 | `palette` | `string` | 物料面板的标题。 |
 | `properties` | `string` | 属性面板的标题。 |
 | `issues` | `string` | 问题列表的标题。 |
-| `paletteHelp` | `string` | 物料面板头的帮助。 |
-| `propertiesHelp` | `string` | 属性面板头的帮助。 |
-| `issuesHelp` | `string` | 问题列表面板头的帮助。 |
+| `paletteHelp` | `string` | 物料面板的帮助。 |
+| `propertiesHelp` | `string` | 属性面板的帮助。 |
+| `validationHelp` | `string` | 校验规则面板的帮助。 |
+| `linkageHelp` | `string` | 联动规则面板的帮助。 |
+| `issuesHelp` | `string` | 问题列表的帮助。 |
 | `selectParent` | `string` | 选中上一级命令。 |
 | `moveUp` | `string` | 上移命令。 |
 | `moveDown` | `string` | 下移命令。 |
@@ -205,9 +207,9 @@ type FormDesignerCommand = DesignerCommand<FormDesignerContext>
 | `widthFull` | `string` | 全宽。 |
 | `widthTablet` | `string` | 平板宽度。 |
 | `widthPhone` | `string` | 手机宽度。 |
-| `propertiesTab` | `string` | 属性区的「属性」页签。 |
-| `validationTab` | `string` | 属性区的「校验」页签。 |
-| `linkageTab` | `string` | 属性区的「联动」页签。 |
+| `propertiesTab` | `string` | @deprecated 「属性」选项卡的文字取 `properties`，这一条不再显示。 |
+| `validationTab` | `string` | 校验规则面板的标题。 |
+| `linkageTab` | `string` | 联动规则面板的标题。 |
 | `emptyCanvas` | `string` | 画布为空时的提示。 |
 | `emptyRegion` | `string` | 区域为空时的提示。 |
 | `settings` | `string` | 什么都没选时属性区的标题。 |
@@ -223,6 +225,8 @@ type FormDesignerCommand = DesignerCommand<FormDesignerContext>
 | `ruleExpression` | `string` | 表达式规则的「表达式」输入框。 |
 | `ruleAction` | `string` | 联动规则的「动作」选择框。 |
 | `noRules` | `string` | 还没有规则时的提示。 |
+| `rulesNoSelection` | `string` | 校验规则、联动规则面板：没有选中单个组件时的提示。 |
+| `rulesUnsupported` | `string` | 校验规则、联动规则面板：选中的组件没有这类规则时的提示。 |
 | `variableValue` | `string` | 表达式补全里运行时变量 `$value` 的说明。 |
 | `variableRow` | `string` | 表达式补全里运行时变量 `$row` 的说明。 |
 | `variableIndex` | `string` | 表达式补全里运行时变量 `$index` 的说明。 |

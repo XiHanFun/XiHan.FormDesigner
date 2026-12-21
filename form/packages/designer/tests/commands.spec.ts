@@ -72,7 +72,7 @@ describe('内置命令与右键菜单', () => {
       const found = FORM_COMMANDS.find(command => command.id === id)!.label
       return typeof found === 'function' ? found(ctx) : found
     }
-    expect(FORM_COMMANDS.filter(command => command.icon === undefined).map(command => command.id)).toEqual(['panels-toggle-all', 'panels-restore', 'layout-reset', 'shortcuts', 'show-toolbar', 'show-status-bar', 'panel:palette', 'panel:properties', 'panel:issues'])
+    expect(FORM_COMMANDS.filter(command => command.icon === undefined).map(command => command.id)).toEqual(['panels-toggle-all', 'panels-restore', 'layout-reset', 'shortcuts', 'show-toolbar', 'show-status-bar', 'panel:palette', 'panel:properties', 'panel:validation', 'panel:linkage', 'panel:issues'])
     expect([label('duplicate'), label('preview'), label('undo'), label('select-all')]).toEqual(['Shared duplicate', 'Shared preview', 'Undo', 'Select all'])
     expect([label('select-parent'), label('insert-column-left'), label('remove-row')]).toEqual(['Select parent', 'Insert column left', 'Delete row'])
     expect(FORM_COMMANDS.filter(command => command.tone === 'danger').map(command => command.id)).toEqual(['clear-history', 'delete', 'remove-row', 'remove-column'])

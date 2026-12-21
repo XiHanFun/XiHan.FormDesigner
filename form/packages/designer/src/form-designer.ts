@@ -8,7 +8,7 @@
 // 设置对话框（openSettings()）里是基础分区与各扩展的分区，值经 settings 与 settings-change 交给宿主；设置里选了语言时，
 // 设计器根把这一语言的配置作为 xhConfig 交出去，设计器这棵子树（含浮层）按它取文案，页面别处不变。
 
-import type { FormDocument, FormNode, FormOperation, FormSchemaIssue, RuleList } from '@xihan-form/core'
+import type { FormDocument, FormNode, FormOperation, FormSchemaIssue } from '@xihan-form/core'
 import type { FileUploader, FormDesignerTranslations, FormRendererTranslations, OptionLoader, XhFormRenderer } from '@xihan-form/runtime'
 import type { JsonPath, JsonValue } from '@xihan-ui/core/json'
 import type { VisualEnvironmentStorageError } from '@xihan-ui/core/visual-environment'
@@ -30,18 +30,18 @@ import { createDocument, findNode, findRegion, kindLabel, PROPERTY_GROUPS, valid
 import { DEFAULT_FORM_DESIGNER_TRANSLATIONS, DEFAULT_FORM_RENDERER_TRANSLATIONS, defineFormRenderer, FORM_RENDERER_TAG } from '@xihan-form/runtime'
 import { detectKbdPlatform } from '@xihan-ui/core/hotkey'
 import { commandForShortcut, createExtensionHost, HISTORY_NUDGE_MERGE_WITHIN, nudgeMergeKey, snapshotHistory } from '@xihan-ui/designer-kit'
-import { applyToolbarCustomization, arrangeCommands, arrangeMenubar, autoSaveOf, createCommandMenubar, createCommandToolbar, createDesignerAutosave, createDesignerDebugLogger, createDesignerSettingsHost, createPanelHost, createStatusItem, defineDesignerShellElement, DESIGNER_COMMANDS_EN_US, DESIGNER_COMMON_KEYS, DESIGNER_FRAME_REGIONS, DESIGNER_HISTORY_EN_US, DESIGNER_SETTING_KEYS, DESIGNER_SHELL_COMMANDS, DESIGNER_TOUR_DONE_KEY, designerLayoutPolicy, designerMenubarLayout, forwardFrameSlots, registerDropTarget, renderCommandMenu, resolvePaletteSources, resolveSettings, resolveTourSteps, runCommand, shortcutSettingsSource, startDrag, toolbarCustomizationOf, toolbarDisplayOf, toolbarSettingsSource, toolbarVisibleOf, tourDoneOf, XhDesignerFrameElement, XhDesignerIssuesElement, XhDesignerJsonEditorElement, XhDesignerPaletteElement, XhDesignerPropertiesElement, XhDesignerSettingsElement, XhDesignerTourElement } from '@xihan-ui/designer-shell'
+import { applyToolbarCustomization, arrangeCommands, arrangeMenubar, autoSaveOf, createCommandMenubar, createCommandToolbar, createDesignerAutosave, createDesignerDebugLogger, createDesignerSettingsHost, createPanelHost, createStatusItem, defineDesignerShellElement, DESIGNER_COMMANDS_EN_US, DESIGNER_COMMON_KEYS, DESIGNER_HISTORY_EN_US, DESIGNER_SETTING_KEYS, DESIGNER_SHELL_COMMANDS, DESIGNER_TOUR_DONE_KEY, designerLayoutPolicy, designerMenubarLayout, forwardFrameSlots, registerDropTarget, renderCommandMenu, resolvePaletteSources, resolveSettings, resolveTourSteps, runCommand, shortcutSettingsSource, startDrag, toolbarCustomizationOf, toolbarDisplayOf, toolbarSettingsSource, toolbarVisibleOf, tourDoneOf, XhDesignerFrameElement, XhDesignerIssuesElement, XhDesignerJsonEditorElement, XhDesignerPaletteElement, XhDesignerPropertiesElement, XhDesignerSettingsElement, XhDesignerTourElement } from '@xihan-ui/designer-shell'
 import { loadDesignerLocale } from '@xihan-ui/designer-shell/language'
 import { createExpressionEngine } from '@xihan-ui/expression'
-import { CircleAlertIcon, LayoutGridIcon, MenuIcon, SlidersHorizontalIcon } from '@xihan-ui/icons'
+import { CircleAlertIcon, LayoutGridIcon, LinkIcon, MenuIcon, ShieldCheckIcon, SlidersHorizontalIcon } from '@xihan-ui/icons'
 import { createPointerSession } from '@xihan-ui/pointer'
 import { mergeXhConfig, onXhConfigChange } from '@xihan-ui/web-components'
-import { BOOLEAN_CONVERTER, createAuthoredElement, emitEvent, registerElement, setAttributes, setText, XhConfigController, XhReactiveElement } from '@xihan-ui/web-components/authoring'
+import { BOOLEAN_CONVERTER, createAuthoredElement, emitEvent, registerElement, setAttributes, XhConfigController, XhReactiveElement } from '@xihan-ui/web-components/authoring'
 import { defineXhElement, XhButtonElement, XhContextMenuElement, XhExpressionInputElement, XhIconElement, XhMenuElement, XhToolbarElement, XhTooltipElement } from '@xihan-ui/web-components/define'
 import { createDialogService } from '@xihan-ui/web-components/services'
 import { DesignCanvas, spanRange } from './canvas'
 import { checkFormClipboard, readFormClipboard, writeFormClipboard } from './clipboard'
-import { FORM_MENU_LAYOUTS, FORM_SELECTION_LAYOUTS, FORM_TOOLBAR_LAYOUT, menuSubject } from './commands'
+import { FORM_DESIGNER_PANELS, FORM_FRAME_REGIONS, FORM_MENU_LAYOUTS, FORM_SELECTION_LAYOUTS, FORM_TOOLBAR_LAYOUT, menuSubject } from './commands'
 import { createFormEditor } from './editor'
 import { createFormDesignerModel, FORM_DESIGNER_EXTENSION } from './extensions'
 import { describeFormOperations } from './history-labels'
@@ -50,7 +50,6 @@ import { issueFocus, issueItems, issueMarks } from './issues'
 import { dragSubject, paletteGroups, paletteSubject } from './palette'
 import { propertyErrors, propertyOperations, propertyView } from './properties'
 import { RuleLists } from './rule-lists'
-import { hasRuleList } from './rules'
 import { FORM_DESIGNER_VERSION } from './version'
 
 /** 设计器的标签名。 */
@@ -152,16 +151,6 @@ async function loadFormLocale(language: DesignerLanguage): Promise<XhConfig> {
   return mergeXhConfig(shared, pack)
 }
 
-type InspectorTab = 'properties' | RuleList
-
-const INSPECTOR_TABS: readonly InspectorTab[] = ['properties', 'validation', 'linkage']
-
-const TAB_LABELS: Readonly<Record<InspectorTab, 'propertiesTab' | 'validationTab' | 'linkageTab'>> = {
-  properties: 'propertiesTab',
-  validation: 'validationTab',
-  linkage: 'linkageTab',
-}
-
 /** 设计器的各个部件；面板与画布按 slot 放进外框的同名区。 */
 interface DesignerParts {
   readonly frame: XhDesignerFrameElement
@@ -179,10 +168,6 @@ interface DesignerParts {
   /** 选中节点右下角的选中工具条：外层是挂进节点外框的那一块，里面是命令工具栏。 */
   readonly nodeToolbar: HTMLElement
   readonly selectionBar: CommandToolbar<FormDesignerContext>
-  /** 属性区：属性、校验规则、联动规则三个页签，页签那一排紧贴在卡片的面板头下面。 */
-  readonly inspectorTabs: HTMLElement & { value?: string, requestUpdate?: () => void }
-  readonly tabTriggers: Readonly<Record<InspectorTab, HTMLButtonElement>>
-  readonly tabList: HTMLElement
   readonly inspector: XhDesignerPropertiesElement
   readonly issues: HTMLElement
   readonly problems: XhDesignerIssuesElement
@@ -655,7 +640,7 @@ export class XhFormDesigner extends XhReactiveElement {
     this.#debug.measure('render', `update: ${reasons === '' ? 'requestUpdate' : reasons}`, () => this.#update(changed))
   }
 
-  /** 一次重画：设置、状态栏、画布、预览、属性、外框的区与布局、工具栏、设置页、物料、问题、选中工具条、规则页签、面板与引导。 */
+  /** 一次重画：设置、状态栏、画布、预览、属性、外框的区与布局、工具栏、设置页、物料、问题、选中工具条、规则面板与引导。 */
   #update(changed: PropertyValues): void {
     super.update(changed)
     const parts = this.#ensureParts()
@@ -675,7 +660,7 @@ export class XhFormDesigner extends XhReactiveElement {
     this.#syncIssueMarks()
     this.#syncPreview()
     this.#syncProperties(changed, t)
-    // 属性卡片的副标题取这一轮算出的编辑对象，所以先更新属性面板再设区；面板开关命令的文字取区的标题，所以设完区再铺工具栏
+    // 属性面板的副标题取这一轮算出的编辑对象，所以先更新属性面板再设区；面板开关命令的文字取区的标题，所以设完区再铺工具栏
     this.#syncRegions(parts.frame, t, mode)
     this.#syncLayout(parts.frame)
     this.#syncToolbar(t)
@@ -683,7 +668,7 @@ export class XhFormDesigner extends XhReactiveElement {
     this.#syncPalette(changed, t, configStale)
     this.#syncIssues(changed, t)
     this.#syncNodeToolbar(t)
-    this.#syncRuleTabs(t)
+    this.#rules.sync(this.#editor.document, this.#ruleNode(), this.#issues)
     parts.panels.update(this.#context(t))
     this.#syncTour(parts, t)
   }
@@ -734,35 +719,10 @@ export class XhFormDesigner extends XhReactiveElement {
     this.#commitSettings({ key, value: true, settings: { ...this.settings, [key]: true } })
   }
 
-  /** 页签文案与可用：校验规则只给登记了校验种类的单个字段或容器，联动规则只给单个节点；当前页签不可用时回到属性页签。 */
-  #syncRuleTabs(t: FormDesignerTranslations): void {
-    const parts = this.#ensureParts()
-    const selection = this.#editor.selection
-    const id = selection.nodes.length === 1 && (selection.regions?.length ?? 0) === 0 ? selection.nodes[0] : undefined
-    const node = id === undefined ? undefined : findNode(this.#editor.document, id)?.node
-    this.#rules.sync(this.#editor.document, node, this.#issues)
-    const enabled: Readonly<Record<InspectorTab, boolean>> = {
-      properties: true,
-      validation: node !== undefined && hasRuleList(node, 'validation', this.#editor.registry),
-      linkage: node !== undefined,
-    }
-    setAttributes(parts.tabList, { 'aria-label': t.properties })
-    let changed = false
-    for (const tab of INSPECTOR_TABS) {
-      const trigger = parts.tabTriggers[tab]
-      setText(trigger, t[TAB_LABELS[tab]])
-      if (trigger.disabled !== !enabled[tab]) {
-        trigger.disabled = !enabled[tab]
-        changed = true
-      }
-    }
-    const current = parts.inspectorTabs.value as InspectorTab | undefined
-    if (current !== undefined && !enabled[current]) {
-      parts.inspectorTabs.value = 'properties'
-      changed = true
-    }
-    if (changed)
-      parts.inspectorTabs.requestUpdate?.()
+  /** 校验规则与联动规则两块面板编辑的节点：只选中一个节点时是它，没选、多选或选中区域时为 undefined。 */
+  #ruleNode(): FormNode | undefined {
+    const { nodes, regions } = this.#editor.selection
+    return nodes.length === 1 && (regions?.length ?? 0) === 0 ? findNode(this.#editor.document, nodes[0]!)?.node : undefined
   }
 
   /** 执行一组操作并记为一步撤销；返回新模板。 */
@@ -949,25 +909,11 @@ export class XhFormDesigner extends XhReactiveElement {
     const canvas = createAuthoredElement(doc, 'div', { 'data-part': 'canvas', 'slot': 'canvas', 'tabindex': '0' }, [this.#canvas.element, dropIndicator])
     const catalog = createAuthoredElement(doc, 'xh-designer-palette', { 'data-part': 'catalog', 'searchable': true })
     const palette = createAuthoredElement(doc, 'div', { 'data-part': 'palette', 'slot': 'palette' }, [catalog])
-    const inspector = createAuthoredElement(doc, 'xh-designer-properties', { 'data-part': 'inspector', 'collapsible': true, 'toggle-limit': '3' })
-    const tabTriggers = Object.fromEntries(INSPECTOR_TABS.map(tab => [tab, createAuthoredElement(doc, 'button', { 'data-xh-part': 'trigger', 'type': 'button', 'value': tab })])) as Record<InspectorTab, HTMLButtonElement>
-    const tabList = createAuthoredElement(doc, 'div', { 'data-xh-part': 'list' }, [...INSPECTOR_TABS.map(tab => tabTriggers[tab]), createAuthoredElement(doc, 'div', { 'data-xh-part': 'indicator' })])
-    const panel = (tab: InspectorTab, child: HTMLElement): HTMLElement => createAuthoredElement(doc, 'div', { 'data-xh-part': 'content', 'value': tab }, [child])
-    const inspectorTabs: DesignerParts['inspectorTabs'] = createAuthoredElement(doc, 'xh-tabs', { 'data-part': 'inspector-tabs', 'slot': 'properties', 'size': 'sm' }, [
-      createAuthoredElement(doc, 'div', { 'data-xh-part': 'root' }, [
-        tabList,
-        panel('properties', inspector),
-        panel('validation', this.#rules.element('validation')),
-        panel('linkage', this.#rules.element('linkage')),
-      ]),
-    ])
-    inspectorTabs.value = 'properties'
-    inspectorTabs.addEventListener('value-change', (event) => {
-      if (event.target !== inspectorTabs)
-        return
-      event.stopPropagation()
-      inspectorTabs.value = (event as CustomEvent<{ value: string }>).detail.value
-    })
+    const inspector = createAuthoredElement(doc, 'xh-designer-properties', { 'data-part': 'inspector', 'slot': 'properties', 'collapsible': true, 'toggle-limit': '3' })
+    const validation = this.#rules.element('validation')
+    validation.slot = 'validation'
+    const linkage = this.#rules.element('linkage')
+    linkage.slot = 'linkage'
     const problems = createAuthoredElement(doc, 'xh-designer-issues', { 'data-part': 'problems', 'group-by': 'target' })
     const issues = createAuthoredElement(doc, 'div', { 'data-part': 'issues', 'slot': 'issues' }, [problems])
     const menuTrigger = createAuthoredElement(doc, 'div', { 'data-xh-part': 'trigger', 'inert': true })
@@ -982,13 +928,13 @@ export class XhFormDesigner extends XhReactiveElement {
     selectionStatus.element.slot = 'status-start'
     const widthStatus = createStatusItem(doc, { value: '', action: () => void (this.previewWidth = 'full') })
     widthStatus.element.slot = 'status-end'
-    // 问题列表带计数的严重程度开关放进它所在卡片的面板头
+    // 问题列表带计数的严重程度开关放进它那张选项卡的操作钮里
     const issueSummary = problems.summary
     issueSummary.slot = 'issues-actions'
     const menubar = createCommandMenubar<FormDesignerContext>(doc, { platform: this.#kbdPlatform(), menuIcon: MenuIcon })
     menubar.element.slot = 'menubar'
-    const frame = createAuthoredElement(doc, 'xh-designer-frame', { 'data-part': 'frame', 'role': 'application' }, [menubar.element, toolbar, palette, canvas, inspectorTabs, issues, issueSummary, selectionStatus.element, widthStatus.element, menu])
-    // 三个零件只画内容，标题、副标题与帮助由外框画在卡片的面板头上
+    const frame = createAuthoredElement(doc, 'xh-designer-frame', { 'data-part': 'frame', 'role': 'application' }, [menubar.element, toolbar, palette, canvas, inspector, validation, linkage, issues, issueSummary, selectionStatus.element, widthStatus.element, menu])
+    // 三个零件只画内容，标题、副标题与帮助由外框画在选项卡行上
     catalog.headless = true
     inspector.headless = true
     problems.headless = true
@@ -1021,9 +967,9 @@ export class XhFormDesigner extends XhReactiveElement {
     // 宿主写在设计器上的模板标题、保存状态这些作者内容先转进外框，后来加的跟着转
     this.#releaseSlots = forwardFrameSlots(this, frame, HOST_SLOTS)
     this.replaceChildren(frame, settings, tour, jsonEditor)
-    // 面板头的命令（如历史记录的清空）按设计器此刻的命令表铺
+    // 面板操作钮里的命令（如历史记录的清空）按设计器此刻的命令表铺
     const panels = createPanelHost<FormDesignerContext>(frame, { commands: () => this.#model.commands })
-    this.#parts = { frame, panels, menubar, toolbar, commandBar, canvas, palette, catalog, dropIndicator, ...this.#buildNodeToolbar(doc), inspectorTabs, tabTriggers, tabList, inspector, issues, problems, menu, menuTrigger, menuContent, settings, tour, jsonEditor, selectionStatus, widthStatus }
+    this.#parts = { frame, panels, menubar, toolbar, commandBar, canvas, palette, catalog, dropIndicator, ...this.#buildNodeToolbar(doc), inspector, issues, problems, menu, menuTrigger, menuContent, settings, tour, jsonEditor, selectionStatus, widthStatus }
     this.#prepareMenu(this.#parts)
     panels.assign(this.#model.extensions, this.#context())
     return this.#parts
@@ -1209,23 +1155,28 @@ export class XhFormDesigner extends XhReactiveElement {
   }
 
   /**
-   * 外框的区：工具栏与画布带上本地化的区名（分隔条的无障碍名称要用）；物料、属性与问题画成卡片，面板头写标题、图标与帮助，
-   * 属性面板的副标题是当前编辑的对象；后面接扩展面板的区。设置里关了工具栏或状态栏时不登记它们，菜单栏常在；预览态只登记菜单栏、工具栏、画布与状态栏，
+   * 外框的区：工具栏与画布带上本地化的区名（分隔条的无障碍名称要用）；物料、属性、校验规则、联动规则与问题各是一张选项卡，
+   * 写标题、图标与帮助，右栏三张的副标题是当前编辑的对象；后面接扩展面板的区。设置里关了工具栏或状态栏时不登记它们，菜单栏常在；预览态只登记菜单栏、工具栏、画布与状态栏，
    * 面板的内容留在外框下面，布局不动。内容没变、外框手上也还是上次给的那一份时不重设。
    */
   #syncRegions(frame: XhDesignerFrameElement, t: FormDesignerTranslations, mode: FormDesignerMode): void {
+    const heading = this.#ensureParts().inspector.heading
+    // 两块规则面板只编辑单个节点：有这样一个节点时副标题才写它
+    const ruled = this.#ruleNode() === undefined ? undefined : heading
     const described: Readonly<Record<string, Partial<DesignerFrameRegion>>> = {
       toolbar: { label: this.#commandTexts().toolbar },
       palette: { title: t.palette, icon: LayoutGridIcon, help: t.paletteHelp },
       canvas: { label: t.canvas },
-      properties: { title: t.properties, subtitle: this.#ensureParts().inspector.heading, icon: SlidersHorizontalIcon, help: t.propertiesHelp },
+      properties: { title: t.properties, subtitle: heading, icon: SlidersHorizontalIcon, help: t.propertiesHelp },
+      validation: { title: t.validationTab, subtitle: ruled, icon: ShieldCheckIcon, help: t.validationHelp },
+      linkage: { title: t.linkageTab, subtitle: ruled, icon: LinkIcon, help: t.linkageHelp },
       issues: { title: t.issues, icon: CircleAlertIcon, help: t.issuesHelp },
     }
     const statusBar = this.#statusBarOn()
     const toolbar = toolbarVisibleOf(this.settings)
     const kept = (region: DesignerFrameRegion): boolean => (region.name !== 'status' || statusBar) && (region.name !== 'toolbar' || toolbar) && (mode === 'design' || PREVIEW_REGIONS.has(region.name))
     const regions: DesignerFrameRegion[] = [
-      ...DESIGNER_FRAME_REGIONS.filter(kept).map(region => ({ ...region, ...described[region.name] })),
+      ...FORM_FRAME_REGIONS.filter(kept).map(region => ({ ...region, ...described[region.name] })),
       ...(mode === 'design' ? this.#model.extensions.flatMap(extension => (extension.panels ?? []).map(panel => panel.region)) : []),
     ]
     const key = JSON.stringify(regions)
@@ -1714,11 +1665,11 @@ export class XhFormDesigner extends XhReactiveElement {
     if (node !== undefined)
       this.revealNode(node)
     if (focus.rule !== undefined) {
-      this.#ensureParts().inspectorTabs.value = focus.rule.list
+      this.#ensureParts().frame.activatePanel(focus.rule.list)
       void this.#rules.focusRule(focus.rule.list, focus.rule.id, focus.rule.path)
       return
     }
-    this.#ensureParts().inspectorTabs.value = 'properties'
+    this.#ensureParts().frame.activatePanel(FORM_DESIGNER_PANELS.properties)
     if (focus.path !== undefined)
       void this.#focusProperty(focus.path)
   }
