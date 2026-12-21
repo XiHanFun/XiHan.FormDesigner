@@ -1,5 +1,11 @@
 # @xihan-form/runtime
 
+## 1.2.2
+
+### Patch Changes
+
+- @xihan-form/core@1.2.2
+
 ## 1.2.1
 
 ### Patch Changes
