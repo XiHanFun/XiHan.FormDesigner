@@ -1,5 +1,17 @@
 # @xihan-form/runtime
 
+## 1.2.0
+
+### Minor Changes
+
+- 11979fd: **调整** 「校验规则」与「联动规则」从属性面板里的页签改成右栏里与「属性」并排的两张选项卡，不再一层套一层；可以各自换栏、浮出与隐藏，选中别的节点时停在翻开的那一页。没有选中单个节点、或选中的种类没有这类规则时写明原因。面板 id 是 `FORM_DESIGNER_PANELS.validation`、`FORM_DESIGNER_PANELS.linkage`，各有一条开关命令 `panel:validation`、`panel:linkage`。语言包新增 `validationHelp`、`linkageHelp`、`rulesNoSelection`、`rulesUnsupported`，`propertiesTab` 不再显示。
+- b3a242c: **调整** `@xihan-ui/*` 的 peer 依赖范围升到 `^6.3.0`，宿主要把 XiHan.UI 一起升到 6.3.0 及以上。设计器的左、右、下三栏随之改成一栏一个面板，栏里的内容用选项卡翻页，选项卡可以拖到别的栏、调先后或浮出；属性面板的标题排在控件左边，数字、开关与颜色两条并排。以前存下的面板布局照样读入，同一栏里各面板的高度不再起作用。
+
+### Patch Changes
+
+- Updated dependencies [b3a242c]
+  - @xihan-form/core@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes
