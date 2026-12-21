@@ -1,5 +1,15 @@
 # @xihan-form/designer
 
+## 1.2.1
+
+### Patch Changes
+
+- 9acf03d: **修复** 按 Alt + F10 进入选中工具条时，焦点落在第一颗可用的按钮上。工具栏按钮的不可用状态随 XiHan.UI 改由 `aria-disabled` 表示，设计器照这个判断。
+- 22cd0f5: **调整** `@xihan-ui/*` 的 peer 依赖范围升到 `^6.3.1`，宿主要把 XiHan.UI 一起升到 6.3.1 及以上。撤销撤到底、重做到头时，焦点留在工具栏的按钮上，接着按快捷键照常起作用。
+- Updated dependencies [22cd0f5]
+  - @xihan-form/core@1.2.1
+  - @xihan-form/runtime@1.2.1
+
 ## 1.2.0
 
 ### Minor Changes
