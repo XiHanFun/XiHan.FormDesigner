@@ -37,11 +37,10 @@ Node.js 与 pnpm 的最低版本见 `form/package.json` 的 `engines`，其余�
 └─ form/                           # pnpm monorepo 根
    ├─ .changeset/                 # changesets 配置与待发布的变更集
    ├─ scripts/release/            # 发版脚本：VersionUpgrade、锁步与标签核对、产物契约、预发布版跟上 latest、冒烟（smoke/ 是冒烟用的宿主项目模板）
-   ├─ packages/
-   │  ├─ core/                    # @xihan-form/core：模型层，纯 TS，不碰 DOM
-   │  ├─ runtime/                 # @xihan-form/runtime：业务页面用的运行时元素
-   │  └─ designer/                # @xihan-form/designer：设计器元素
-   └─ playground/                 # @xihan-form/playground：开发预览页（private，不发布）
+   └─ packages/
+      ├─ core/                    # @xihan-form/core：模型层，纯 TS，不碰 DOM
+      ├─ runtime/                 # @xihan-form/runtime：业务页面用的运行时元素
+      └─ designer/                # @xihan-form/designer：设计器元素
 ```
 
 仓库根没有 package.json，库命令在 `form/` 执行，文档站命令在 `docs/` 执行。
@@ -51,7 +50,7 @@ Node.js 与 pnpm 的最低版本见 `form/package.json` 的 `engines`，其余�
 | 任务 | 命令 |
 | --- | --- |
 | 安装 | `pnpm install --frozen-lockfile` |
-| 开发预览 | `pnpm dev`（http://localhost:5192） |
+| 开发预览 | 构建后在 `docs/` 跑 `pnpm dev`，打开 `/preview` |
 | 构建 | `pnpm build` |
 | 类型检查 | `pnpm typecheck` |
 | 单测 | `pnpm test` |
@@ -62,10 +61,7 @@ Node.js 与 pnpm 的最低版本见 `form/package.json` 的 `engines`，其余�
 
 `pnpm build` 按依赖拓扑依次构建 core、runtime、designer。runtime 与 designer 经包的 `exports` 读取上游 dist，改了上游先重建再验证下游。
 
-开发预览页在 `form/playground`，用 Vite 起在 5192 端口（strictPort）：页面分渲染器与设计器两页：渲染器页是一张示例报销单，演示排布、联动、校验、异步与级联选项、只读与禁用和中文语言包；设计器页用同一张报销单演示画布、选择、键盘编辑、撤销重做与预览宽度。
-它直接引用各包的源码，改了源码即时生效，不必先 `pnpm build`；`@xihan-ui/*` 用 npm 上的正式包，在 `form/` 下 `pnpm dev` 即可。
-
-这是开发预览，不是产品：页面只用 UI 的令牌、皮肤与元素，不另写一套样式，也不进任何发布物。
+界面改动在文档站的整页预览里看：先在 `form/` 构建（只改了一个包就只构建它，如 `pnpm --filter @xihan-form/designer build`），再在 `docs/` 跑 `pnpm dev`，打开 `/preview`。根仓 `.claude/launch.json` 登记为 `xihan-docs-form`，地址是 http://localhost:5186/preview。文档站经 `link:` 读各包的 dist，改了源码要重新构建才看得到。
 
 ## 文档站（`docs/`）
 

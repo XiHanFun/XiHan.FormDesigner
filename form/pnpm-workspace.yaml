@@ -4,14 +4,13 @@ trustPolicy: no-downgrade
 
 packages:
   - 'packages/*'
-  - playground
 
 allowBuilds:
   esbuild: true
 
 # 依赖目录（单一版本事实源）。包内一律用 catalog: 引用，升级只改这里一处
 catalog:
-  # UI：三个发布包的 peerDependencies 写与这里相同的范围，工作区里经 catalog 装（发布包的 devDependencies 与 playground）
+  # UI：三个发布包的 peerDependencies 写与这里相同的范围，工作区里经 catalog 装（发布包的 devDependencies）
   '@xihan-ui/core': ^6.0.1
   '@xihan-ui/designer-kit': ^6.0.1
   '@xihan-ui/designer-shell': ^6.0.1

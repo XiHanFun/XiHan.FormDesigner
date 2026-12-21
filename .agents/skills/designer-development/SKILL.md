@@ -46,4 +46,4 @@ pnpm test
 
 runtime 与 designer 经 `exports` 读上游 dist，改了上游先 `pnpm build` 再测下游。改了 `docs/` 同时跑文档站门禁；最后 `git diff --check`。各步退出码都是 0 才提交，一项完整功能一笔；使用者能感知的改动附变更集（`pnpm changeset`）。
 
-开发预览：`form/` 下 `pnpm dev`（http://localhost:5192），直接引用源码。
+开发预览：在 `form/` 构建后，到 `docs/` 跑 `pnpm dev`，打开 `/preview`。
