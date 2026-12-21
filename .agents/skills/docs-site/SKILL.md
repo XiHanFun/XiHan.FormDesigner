@@ -14,6 +14,7 @@ description: 改 XiHan.FormDesigner 文档站 docs/ 时使用：正文页、导�
 - 主题已有的样式与组件（含每页的「取本页 Markdown」）不在站点里复制或改写；站点自己的只放 `.vitepress/theme/` 里的 `FormDemo.vue` 与 `demo.css`。
 - 表单包要的 `@xihan-ui/*` 由 `docs/package.json` 装唯一的一份，`config.ts` 的 `vite.resolve.dedupe` 名单让 `link:` 进来的包也解析到这一份，否则页面上两份 UI、界面语言对不上。表单包多依赖一个 `@xihan-ui/*` 时两处一起补。
 - 只写已经做完的能力；不写种类数、组件数与依赖的具体版本号，不写预发布阶段的铺垫。正文里含 `{{` 的行内代码写成 `<code v-pre>…</code>`。
+- 整页预览 `preview.md`（`/preview`）写 `layout: false`，用 `<FormDemo name="preview" page />` 让 `examples/demos/preview.ts` 里的设计器铺满窗口；导航「预览」与首页按钮都用 `target: _blank` 在新标签页打开它。
 
 ## 示例
 

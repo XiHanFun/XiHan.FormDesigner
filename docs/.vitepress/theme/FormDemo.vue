@@ -5,7 +5,7 @@
  */
 
 // 示例舞台：在浏览器里载入 examples/demos/<name>.ts 或 <name>.vue。.ts 示例导出 mount，挂到舞台上，卸载时调用它返回的清理函数；
-// .vue 示例是一个组件，直接渲染在舞台里。写了 fullscreen 的示例可以全屏，全屏时舞台里的设计器长到屏幕底。
+// .vue 示例是一个组件，直接渲染在舞台里。写了 fullscreen 的示例可以全屏，全屏时舞台里的设计器长到屏幕底；写了 page 的示例铺满窗口，用在整页预览。
 
 import type { Component } from 'vue'
 import { XhFullscreen } from '@xihanfun/vitepress-theme'
@@ -16,12 +16,13 @@ interface DemoModule {
   default?: Component
 }
 
-const props = defineProps<{ name: string, fullscreen?: boolean }>()
+const props = defineProps<{ name: string, fullscreen?: boolean, page?: boolean }>()
 
 const demos = import.meta.glob<DemoModule>('../../examples/demos/*.{ts,vue}')
 const stage = ref<HTMLElement>()
 const component = shallowRef<Component>()
 const missing = ref(false)
+const loading = ref(true)
 let dispose: (() => void) | undefined
 let stopFullscreen: (() => void) | undefined
 let unmounted = false
@@ -50,6 +51,7 @@ onMounted(async () => {
     return
   }
   const demo = await load()
+  loading.value = false
   if (unmounted)
     return
   if (props.fullscreen && stage.value !== undefined)
@@ -68,7 +70,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="form-demo">
+  <div class="form-demo" :class="{ 'form-demo--page': props.page }">
+    <p v-if="props.page && loading && !missing" class="form-demo__loading">
+      正在载入设计器…
+    </p>
     <p v-if="missing" class="form-demo__missing">
       找不到示例 {{ props.name }}
     </p>
