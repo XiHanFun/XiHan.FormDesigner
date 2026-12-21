@@ -14,7 +14,7 @@ import { setXhConfig } from '@xihan-ui/web-components'
 import { defineXhElements } from '@xihan-ui/web-components/define'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createFormDesignerModel, defineFormDesigner, FORM_DESIGNER_HELP_URL, FORM_DESIGNER_PANELS, FORM_DESIGNER_TAG } from '../src'
-import { hidePanel, panelTool } from './helpers'
+import { hidePanel, isDisabled, panelTool } from './helpers'
 
 defineXhElements()
 defineFormDesigner()
@@ -877,7 +877,7 @@ describe('<xh-form-designer>：选中工具条', () => {
     const designer = await mount((element) => {
       element.schema = document
     })
-    const disabled = (): boolean[] => ORDER.map(id => buttonOf(designer, id).disabled)
+    const disabled = (): boolean[] => ORDER.map(id => isDisabled(buttonOf(designer, id)))
     expect(toolbarOf(designer)).toBeNull()
     designer.select({ nodes: [name.id] })
     await settle(designer)
@@ -945,6 +945,7 @@ describe('<xh-form-designer>：选中工具条', () => {
     expect(press()).toBe(false)
     expect(toolbarOf(designer)!.contains(window.document.activeElement)).toBe(true)
     expect(window.document.activeElement?.localName).toBe('button')
+    expect(isDisabled(window.document.activeElement!)).toBe(false)
   })
 
   it('宿主经 commandLayout 改 selection:node 的排列，写空就没有工具条；扩展命令写上这个落点就追加成一组', async () => {

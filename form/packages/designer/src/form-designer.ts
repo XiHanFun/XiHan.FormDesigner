@@ -1947,7 +1947,8 @@ export class XhFormDesigner extends XhReactiveElement {
     const bar = this.#parts?.nodeToolbar
     if (bar === undefined || !bar.isConnected)
       return false
-    const target = bar.querySelector<HTMLButtonElement>('button[tabindex="0"]:not([disabled])') ?? bar.querySelector<HTMLButtonElement>('button:not([disabled])')
+    // 工具条上不可用的按钮写 aria-disabled，不写原生 disabled
+    const target = bar.querySelector<HTMLButtonElement>('button[tabindex="0"]:not([aria-disabled="true"])') ?? bar.querySelector<HTMLButtonElement>('button:not([aria-disabled="true"])')
     target?.focus()
     return target !== null
   }
