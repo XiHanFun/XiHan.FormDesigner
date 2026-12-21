@@ -242,3 +242,32 @@ xh-form-designer [data-node-id] > [data-part='node-body'] > [data-part='list'] {
 xh-form-designer [data-part='list'] > [data-part='list-title'] {
   font-weight: var(--xh-font-weight-semibold);
 }
+
+/* 校验规则与联动规则：一条规则一段，之间一条细线，末尾是添加规则；提示文字与添加钮同规则的字段对齐 */
+xh-form-designer [data-part='rule-list'] {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  font-size: var(--xh-font-size-sm);
+}
+
+xh-form-designer [data-part='rule-list'] > [hidden] {
+  display: none;
+}
+
+xh-form-designer [data-part='rule-list'] > [data-part='rule'] {
+  flex: none;
+}
+
+xh-form-designer [data-part='rule-list'] > [data-part='rule'] + [data-part='rule'] {
+  border-block-start: var(--xh-stroke-thin) solid var(--xh-border-subtle);
+}
+
+xh-form-designer [data-part='rule-list'] > :is([data-part='rule-empty'], [data-part='rule-add']) {
+  margin: 0;
+  padding: var(--xh-space-2);
+}
+
+xh-form-designer [data-part='rule-list'] > [data-part='rule-empty'] {
+  color: var(--xh-fg-muted);
+}
