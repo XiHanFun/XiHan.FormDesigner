@@ -35,15 +35,19 @@ description: 实现、重构、修复或测试 XiHan.FormDesigner 的 core、run
 
 ## 门禁
 
-先跑改动相关的用例（`pnpm --filter @xihan-form/<包> test`），再在 `form/` 全跑：
+本机跑测试必须分包，一次只跑一个包，跑完一个再跑下一个；绝对禁止全量单测（见 `AGENTS.md`「分包跑，禁止全量」）。
+
+在 `form/` 先跑改动相关的用例，再逐个跑受影响的包；测试结果出来并通过后，才跑其余门禁：
 
 ```bash
+pnpm --filter @xihan-form/<包> exec vitest run <用例名>
+pnpm test <包>      # 会先构建它的上游包
+
 pnpm lint
 pnpm build
 pnpm typecheck
-pnpm test
 ```
 
-runtime 与 designer 经 `exports` 读上游 dist，改了上游先 `pnpm build` 再测下游。改了 `docs/` 同时跑文档站门禁；最后 `git diff --check`。各步退出码都是 0 才提交，一项完整功能一笔；使用者能感知的改动附变更集（`pnpm changeset`）。
+runtime 与 designer 经 `exports` 读上游 dist，直接用 vitest 跑下游用例前先构建改过的上游包。改了 `docs/` 同时跑文档站门禁；最后 `git diff --check`。各步退出码都是 0 才提交，一项完整功能一笔；使用者能感知的改动附变更集（`pnpm changeset`）。
 
 开发预览：在 `form/` 构建后，到 `docs/` 跑 `pnpm dev`，打开 `/preview`。

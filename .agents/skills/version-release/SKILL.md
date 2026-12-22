@@ -21,7 +21,7 @@ description: 为 XiHan.FormDesigner 准备版本、消费变更集、进出 rc �
 2. 在 rc 通道里续发用 `-Channel keep -Level derived`，得到下一个 `-rc.N`；转正式版用 `-Channel release`，脚本执行 `changeset pre exit`。
 3. 从一个没有预发布后缀的版本进 rc，changesets 只会出 `-rc.0`（N 按当前版本推导，不记在 `pre.json`）。要直接落到 rc.1 这样的号：先 `pnpm exec changeset pre enter rc`，再把三个包的 `version` 临时改成上一个号（如 `1.0.0-rc.0`），然后 `-Channel keep -Level derived -Yes`；`pre enter` 必须在改版本号之前，否则 `initialVersions` 记错。
 4. 看一遍三个包的 `package.json`、`CHANGELOG.md` 与 `.changeset/` 的改动；在 `docs/changelog.md` 补这一版的一节（见 `xihan-form-changelog-collect`）。
-5. `form/` 跑 `pnpm lint`、`pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm gate:publish`、`pnpm smoke --pack`；`docs/` 跑 `pnpm gate:gen`、`pnpm check:examples`、`pnpm lint`、`pnpm typecheck`、`pnpm build`；再 `git diff --check`。全过才提交 `build: v<版本>`。
+5. `form/` 先逐个跑这一版改到的包（`pnpm test <包>`），通过后再跑 `pnpm lint`、`pnpm build`、`pnpm typecheck`、`pnpm gate:publish`、`pnpm smoke --pack`；`docs/` 跑 `pnpm gate:gen`、`pnpm check:examples`、`pnpm lint`、`pnpm typecheck`、`pnpm build`；再 `git diff --check`。全过才提交 `build: v<版本>`。发版前同样绝对禁止在本机跑全量单测，全部包的结果看这个提交的 CI。
 
 ## 发布
 

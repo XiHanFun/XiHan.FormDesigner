@@ -19,7 +19,7 @@ description: 为 XiHan.FormDesigner 准备、审查或创建 Pull Request 时使
 
 - 标题用 Conventional Commit 形态，准确概括使用者能看到的影响。
 - 影响范围按 core / runtime / designer / 构建工程 / 文档写，不堆文件名。
-- 自测清单只勾实际跑过的：`form/` 的 `pnpm lint`、`pnpm build`、`pnpm typecheck`、`pnpm test`，改了 `docs/` 时再写文档站的 `gate:gen`、`check:examples`、`lint`、`typecheck`、`build`；没跑或失败的写明原因。
+- 自测清单只勾实际跑过的：`form/` 里逐个跑过的包（`pnpm test <包>`）与 `pnpm lint`、`pnpm build`、`pnpm typecheck`，改了 `docs/` 时再写文档站的 `gate:gen`、`check:examples`、`lint`、`typecheck`、`build`；没跑或失败的写明原因。
 - 「未引入第三方运行时依赖」「模板仍是纯数据」两条要对着 diff 核过再勾。
 - 使用者能感知的改动必须带变更集；破坏性变化写清旧写法与新写法。
 

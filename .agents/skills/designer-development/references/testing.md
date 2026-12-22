@@ -1,5 +1,6 @@
 # 写用例
 
+- 跑用例必须分包：先跑写的那几份（`pnpm --filter @xihan-form/<包> exec vitest run <用例名>`），再跑所在的包（`pnpm test <包>`），一次一个包；绝对禁止全量单测。
 - 先写会红的用例，确认它在改实现之前失败，再改实现。
 - 用例在 `form/packages/<包>/tests/*.spec.ts`。core 的用例不碰 DOM；runtime 与 designer 的文件头写 `// @vitest-environment jsdom`。
 - 表达式用 `tests/fake-engine.ts` 的 `createFakeEngine`：按源码查表给结果，`@@` 报语法错，给了名单时报不认识的名字。用例只证明表单怎么调引擎，不重测表达式语义。
