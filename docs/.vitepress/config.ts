@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { defineXiHanConfig } from '@xihanfun/vitepress-theme/config'
 
 const title = '曦寒表单设计器文档'
-const description = '框架无关的表单设计器与渲染器，以 Web Components 交付'
+const description = '框架无关的可视化表单设计器，基于 Web Components，Vue、React、Angular、原生 HTML 都能直接用'
 const keywords = '曦寒,曦寒懿,表单设计器,表单渲染器,动态表单,低代码表单,Web Components,XiHanFun,XiHan.FormDesigner'
 
 const sourceRoot = fileURLToPath(new URL('../', import.meta.url))
@@ -196,7 +196,7 @@ export default defineXiHanConfig({
   llms: {
     title: '曦寒表单设计器',
     summary:
-      '框架无关的表单设计器与渲染器：以原生 Web Components 交付，模板是纯 JSON，按模板渲染出带排布、校验、联动、异步选项与列表的表单；设计器可视化编辑模板，按实例传入的扩展登记新种类、属性编辑器、命令与面板。',
+      '框架无关的可视化表单设计器与渲染器：以原生 Web Components 交付，模板是纯 JSON，按模板渲染出带排布、校验、联动、异步选项与列表的表单；设计器可视化编辑模板，按实例传入的扩展登记新种类、属性编辑器、命令与面板。',
     site: 'https://form.docs.xihanfun.com',
     sections: [
       { dir: '.', label: '开始' },

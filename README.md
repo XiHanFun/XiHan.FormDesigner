@@ -2,7 +2,7 @@
 
 <h1>XiHan.FormDesigner</h1>
 
-<h3>A fast, lightweight, efficient and thoughtfully built framework-agnostic form designer</h3>
+<h3>A framework-agnostic visual form designer</h3>
 
 <p>
   <a href="https://github.com/XiHanFun/XiHan.FormDesigner/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/XiHanFun/XiHan.FormDesigner/ci.yml?branch=dev&style=flat-square&label=CI" /></a>
@@ -23,7 +23,7 @@
 
 </div>
 
-XiHan.FormDesigner is a framework-agnostic form designer delivered as Web Components. One JSON definition drives both the designer and rendering on business pages. It is part of the XiHanFun open-source ecosystem.
+XiHan.FormDesigner is built on Web Components for Vue, React, Angular and plain HTML. Drag and drop fields to build forms, with grid layout, subforms, validation and linkage rules. The same JSON drives both design and rendering. Zero third-party dependencies, no network requests; data goes through callbacks. It is part of the XiHanFun open-source ecosystem.
 
 ## Features
 
@@ -83,12 +83,12 @@ pnpm dev
 
 | Project | Description |
 | --- | --- |
-| [XiHan.Framework](https://github.com/XiHanFun/XiHan.Framework) | .NET microkernel development framework |
-| [XiHan.UI](https://github.com/XiHanFun/XiHan.UI) | Framework-agnostic headless UI component library |
-| [XiHan.BasicApp](https://github.com/XiHanFun/XiHan.BasicApp) | A beautifully crafted general-purpose admin kernel built on XiHan.Framework and XiHan.UI |
-| [XiHan.FlowDesigner](https://github.com/XiHanFun/XiHan.FlowDesigner) | Framework-agnostic flow designer |
-| [XiHan.PrintDesigner](https://github.com/XiHanFun/XiHan.PrintDesigner) | Framework-agnostic print designer |
-| [XiHan.ReportDesigner](https://github.com/XiHanFun/XiHan.ReportDesigner) | Framework-agnostic report designer |
+| [XiHan.Framework](https://github.com/XiHanFun/XiHan.Framework) | A microkernel .NET framework |
+| [XiHan.UI](https://github.com/XiHanFun/XiHan.UI) | A framework-agnostic headless UI library |
+| [XiHan.BasicApp](https://github.com/XiHanFun/XiHan.BasicApp) | A beautiful general-purpose admin kernel on .NET + Vue |
+| [XiHan.FlowDesigner](https://github.com/XiHanFun/XiHan.FlowDesigner) | A framework-agnostic visual flow designer |
+| [XiHan.PrintDesigner](https://github.com/XiHanFun/XiHan.PrintDesigner) | A framework-agnostic visual print designer |
+| [XiHan.ReportDesigner](https://github.com/XiHanFun/XiHan.ReportDesigner) | A framework-agnostic visual report designer |
 
 ## Documentation
 
