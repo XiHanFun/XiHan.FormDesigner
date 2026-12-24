@@ -9,7 +9,7 @@ titleTemplate: 框架无关的表单设计、渲染与校验
 
 hero:
   name: 曦寒表单设计器
-  text: 框架无关的表单设计器
+  text: 框架无关的可视化<br>表单设计器
   tagline: 原生 Web Components · 模板即 JSON · 声明式校验与联动 · 可扩展的设计器
   image:
     src: /images/logo.png
