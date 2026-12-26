@@ -751,7 +751,7 @@ renderer.submitAction = async ({ values }) => {
 },
 ```
 
-**交给宿主加载**：`data.optionSource` 是一个由宿主解释的名字，渲染器按它调用 `loadOptions(request)`，宿主返回选项数组或它的 Promise。表单建好时加载一次全部带选项来源的字段。
+**交给宿主加载**：`data.optionSource` 是一个由宿主解释的名字，渲染器按它调用 `loadOptions(request)`，宿主返回选项数组或它的 Promise。表单建好时加载一次全部带选项来源的字段；之后新出现的字段（子表、子表单加的行，或整份赋值多出来的行）各自加载一次，已有的行不重复加载，删行、挪行时选项跟着行走。
 
 ```ts
 renderer.loadOptions = (request) => {
@@ -807,6 +807,7 @@ renderer.uploadFile = request => new Promise((resolve, reject) => {
 - 用 `request.onProgress(0–100)` 汇报进度；用户删掉文件或表单卸载时 `request.signal` 中止，把它传给底层请求。
 - 返回带 `id` 的结果时，这个文件转成一条附件记录写进字段值；上传失败或被中止的文件不会写进字段值。
 - 已有的附件经 `values` 交给渲染器，用户可以删掉，删掉后字段值里就没有那一条。
+- 只读时只列出已有的文件，`url` 是安全地址的仍是链接，不显示投放区与移除钮；一个文件都没有时显示一句空态，文字是文案键 `filesEmpty`。转成只读前已经在传的文件照常传完。
 
 
 ## 只读与禁用
