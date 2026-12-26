@@ -1,5 +1,14 @@
 # @xihan-form/designer
 
+## 1.3.0
+
+### Patch Changes
+
+- Updated dependencies [60f9d71]
+- Updated dependencies [b1df3d2]
+  - @xihan-form/runtime@1.3.0
+  - @xihan-form/core@1.3.0
+
 ## 1.2.2
 
 ### Patch Changes

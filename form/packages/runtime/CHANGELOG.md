@@ -1,5 +1,16 @@
 # @xihan-form/runtime
 
+## 1.3.0
+
+### Minor Changes
+
+- 60f9d71: **修复** 只读的文件字段仍显示投放区与每个文件的移除钮。只读时只列出已有的文件，有安全地址的仍是链接；一个文件都没有时显示一句空态，文字是新增的文案键 `filesEmpty`，各语言包已补上。
+
+### Patch Changes
+
+- b1df3d2: **修复** 子表、子表单新加的行里，带选项来源（`data.optionSource`）的字段没有选项。给了 `loadOptions` 时，加行与整份赋值多出来的字段实例各自加载一次，已有的行不再因为加行、挪行重新加载；加载途中删行、挪行，结果落到这一行现在的位置。宿主在加行后自己调 `reloadOptions(path)` 的写法可以删掉。
+  - @xihan-form/core@1.3.0
+
 ## 1.2.2
 
 ### Patch Changes
