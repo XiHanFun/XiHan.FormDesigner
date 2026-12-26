@@ -1709,6 +1709,109 @@ describe('<xh-form-renderer>：文件字段', () => {
     expect(element.querySelector('[data-xh-part="dropzone"]')!.textContent).toBe('把文件拖到这里，或点击选择')
     expect(element.querySelector('[data-xh-part="trigger"]')).toBeNull()
   })
+
+  /** 元素里此刻有哪些部件，去重后按出现的先后。 */
+  function parts(element: Upload): (string | null)[] {
+    return [...new Set([...element.querySelectorAll('[data-scope="file-upload"]')].map(node => node.getAttribute('data-part')))]
+  }
+
+  it('只读时只列出已有文件：安全的地址是链接，没有地址或地址不安全的是纯文字，没有投放区与移除钮', async () => {
+    const { registry, ids } = setup()
+    const codes: string[] = []
+    setDiagnosticsLevel('warn')
+    const stop = onDiagnostic(record => codes.push(record.code))
+    const renderer = await mount((element) => {
+      element.readonly = true
+      element.values = { files: [{ id: 'a1', name: '合同.pdf', size: 2048, url: '/f/a1' }, { id: 'a2', name: '草稿.txt' }, { id: 'a3', name: '坏.html', url: 'javascript:alert(1)' }] }
+      element.schema = documentOf([field(registry, ids, 'file', 'files', { basic: { label: '附件' }, data: { maxFiles: 5 } })])
+    })
+    const element = upload(renderer)
+    await element.updateComplete
+    expect(parts(element)).toEqual(['root', 'hidden-input', 'list', 'item', 'item-preview', 'item-name', 'item-link', 'item-size-text', 'item-progress'])
+    expect(rows(element).map(row => row.name)).toEqual(['合同.pdf', '草稿.txt', '坏.html'])
+    expect([...element.querySelectorAll<HTMLAnchorElement>('a')].map(link => [link.textContent, link.getAttribute('href')])).toEqual([['合同.pdf', '/f/a1']])
+    expect(element.querySelector('[data-part="item-size-text"]')!.textContent).toBe('2 KB')
+    expect(element.querySelector('[data-part="list"]')!.getAttribute('aria-label')).toBe('附件')
+    expect(element.querySelector<HTMLElement>('[data-part="hidden-input"]')!.hidden).toBe(true)
+    stop()
+    setDiagnosticsLevel('silent')
+    expect(codes.filter(code => code.startsWith('wc.'))).toEqual([])
+  })
+
+  it('只读且没有文件时给一句空态；填进文件后换成列表，清掉后又是空态', async () => {
+    setXhConfig(mergeXhConfig(zhCN, formZhCN))
+    const { registry, ids } = setup()
+    const renderer = await mount((element) => {
+      element.readonly = true
+      element.schema = documentOf([field(registry, ids, 'file', 'files', { data: { maxFiles: 5 } })])
+    })
+    const element = upload(renderer)
+    await element.updateComplete
+    expect(element.textContent).toBe('暂无文件')
+    expect(parts(element)).toEqual(['root', 'hidden-input'])
+    renderer.setFormData({ files: [{ id: 'a1', name: '甲.pdf' }, { id: 'a2', name: '乙.pdf', url: '/f/a2' }] })
+    await element.updateComplete
+    expect(element.textContent).not.toContain('暂无文件')
+    expect(rows(element).map(row => row.name)).toEqual(['甲.pdf', '乙.pdf'])
+    renderer.setFormData({ files: [{ id: 'a2', name: '乙.pdf', url: '/f/a2' }] })
+    await element.updateComplete
+    expect(rows(element).map(row => row.name)).toEqual(['乙.pdf'])
+    expect(element.querySelector('a')!.getAttribute('href')).toBe('/f/a2')
+    renderer.setFormData({ files: [] })
+    await element.updateComplete
+    expect(element.textContent).toBe('暂无文件')
+    setXhConfig({})
+    await renderer.updateComplete
+    expect(element.textContent).toBe('No files')
+  })
+
+  it('只读与可编辑来回切换：可编辑时投放区与移除钮由元素铺回来，点移除钮照常删掉', async () => {
+    const { registry, ids } = setup()
+    const renderer = await mount((element) => {
+      element.values = { files: [{ id: 'a1', name: '甲.pdf' }, { id: 'a2', name: '乙.pdf' }] }
+      element.schema = documentOf([field(registry, ids, 'file', 'files', { data: { maxFiles: 5 } })])
+    })
+    const element = upload(renderer)
+    await element.updateComplete
+    renderer.readonly = true
+    await renderer.updateComplete
+    await element.updateComplete
+    expect(element.querySelector('[data-part="dropzone"], [data-part="item-delete-trigger"]')).toBeNull()
+    expect(rows(element).map(row => row.name)).toEqual(['甲.pdf', '乙.pdf'])
+    renderer.readonly = false
+    await renderer.updateComplete
+    await element.updateComplete
+    expect(element.querySelector('[data-xh-part]:not([data-xh-gen])')).toBeNull()
+    expect(element.querySelectorAll('[data-part="dropzone"]')).toHaveLength(1)
+    element.querySelector<HTMLButtonElement>('[data-part="item-delete-trigger"]')!.click()
+    expect(renderer.getFormData().files).toEqual([{ id: 'a2', name: '乙.pdf' }])
+  })
+
+  it('传到一半转成只读：这个文件留在列表里带进度，传完照常写进字段值', async () => {
+    const { registry, ids } = setup()
+    let finish!: (result: { id: string, url: string }) => void
+    const renderer = await mount((element) => {
+      element.uploadFile = () => new Promise((resolve) => {
+        finish = resolve
+      })
+      element.schema = documentOf([field(registry, ids, 'file', 'files', { data: { maxFiles: 5 } })])
+    })
+    const element = upload(renderer)
+    await element.updateComplete
+    element.addFiles([new File(['abc'], 'a.pdf', { type: 'application/pdf' })])
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
+    renderer.readonly = true
+    await renderer.updateComplete
+    await element.updateComplete
+    expect(rows(element)).toEqual([{ hidden: false, remote: false, name: 'a.pdf' }])
+    expect(element.querySelector('[data-part="item-progress"]')!.getAttribute('data-state')).toBe('uploading')
+    finish({ id: 'r1', url: '/f/r1' })
+    await vi.waitFor(() => expect(renderer.getFormData().files).toEqual([{ id: 'r1', name: 'a.pdf', size: 3, type: 'application/pdf', url: '/f/r1' }]))
+    await vi.waitFor(() => expect(element.acceptedFiles).toEqual([]))
+    await element.updateComplete
+    expect(rows(element)).toEqual([{ hidden: false, remote: true, name: 'a.pdf' }])
+    expect(element.querySelector('a')!.getAttribute('href')).toBe('/f/r1')
+  })
 })
 
 describe('<xh-form-renderer>：扩展', () => {

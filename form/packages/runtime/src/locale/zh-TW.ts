@@ -17,6 +17,7 @@ const locale: FormLocale = {
     optionsEmpty: '目前沒有選項',
     addRow: '新增一列',
     fileDropzone: '將檔案拖曳到這裡，或點擊選取',
+    filesEmpty: '目前沒有檔案',
     valueRequired: '此欄位為必填',
     valueNotAccepted: '請勾選此項',
     valueTooShort: min => `至少輸入 ${min} 個字元`,

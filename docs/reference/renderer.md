@@ -306,6 +306,7 @@ type FieldRenderer = (context: FieldRendererContext) => FieldRendererInstance
 | `optionsEmpty` | `string` | 没有选项。 |
 | `addRow` | `string` | 列表容器的新增把手。 |
 | `fileDropzone` | `string` | 文件字段投放区的说明。 |
+| `filesEmpty` | `string` | 只读的文件字段没有文件。 |
 | `valueRequired` | `string` | 值校验问题的文案，按问题码取：`XH_FORM_VALUE_REQUIRED`。规则写了 message 时用规则的。 |
 | `valueNotAccepted` | `string` | `XH_FORM_VALUE_NOT_ACCEPTED`。 |
 | `valuePatternMismatch` | `string` | `XH_FORM_VALUE_PATTERN_MISMATCH`。 |

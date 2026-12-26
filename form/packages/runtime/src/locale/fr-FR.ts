@@ -21,6 +21,7 @@ const locale: FormLocale = {
     optionsEmpty: 'Aucune option',
     addRow: 'Ajouter une ligne',
     fileDropzone: 'Glissez des fichiers ici ou cliquez pour parcourir',
+    filesEmpty: 'Aucun fichier',
     valueRequired: 'Ce champ est obligatoire',
     valueNotAccepted: 'Cette case doit être cochée',
     valueTooShort: min => `Saisissez au moins ${min} caractères`,

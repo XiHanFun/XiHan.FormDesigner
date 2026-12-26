@@ -17,6 +17,7 @@ const locale: FormLocale = {
     optionsEmpty: '선택 항목이 없습니다',
     addRow: '행 추가',
     fileDropzone: '파일을 여기로 끌어오거나 클릭하여 선택',
+    filesEmpty: '파일이 없습니다',
     valueRequired: '필수 항목입니다',
     valueNotAccepted: '이 항목에 체크해야 합니다',
     valueTooShort: min => `${min}자 이상 입력하세요`,

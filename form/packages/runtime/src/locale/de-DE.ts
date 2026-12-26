@@ -17,6 +17,7 @@ const locale: FormLocale = {
     optionsEmpty: 'Keine Optionen',
     addRow: 'Zeile hinzufügen',
     fileDropzone: 'Dateien hierher ziehen oder zum Auswählen klicken',
+    filesEmpty: 'Keine Dateien',
     valueRequired: 'Dieses Feld ist erforderlich',
     valueNotAccepted: 'Muss angekreuzt sein',
     valueTooShort: min => `Mindestens ${min} Zeichen eingeben`,

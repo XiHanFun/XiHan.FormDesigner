@@ -28,6 +28,7 @@ const locale: FormLocale = {
     optionsEmpty: 'Нет вариантов',
     addRow: 'Добавить строку',
     fileDropzone: 'Перетащите файлы сюда или нажмите, чтобы выбрать',
+    filesEmpty: 'Нет файлов',
     valueRequired: 'Обязательное поле',
     valueNotAccepted: 'Необходимо отметить',
     valueTooShort: min => `Введите не менее ${min} ${plural(min, 'символа', 'символов', 'символов')}`,

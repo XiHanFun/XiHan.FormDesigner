@@ -17,6 +17,7 @@ const locale: FormLocale = {
     optionsEmpty: 'No hay opciones',
     addRow: 'Añadir fila',
     fileDropzone: 'Arrastra archivos aquí o haz clic para examinar',
+    filesEmpty: 'No hay archivos',
     valueRequired: 'Este campo es obligatorio',
     valueNotAccepted: 'Debes marcar esta casilla',
     valueTooShort: min => `Escribe al menos ${min} caracteres`,
