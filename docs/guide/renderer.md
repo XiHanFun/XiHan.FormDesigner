@@ -47,7 +47,7 @@ document.body.append(renderer)
 
 <<< @/examples/templates/purchase.ts#static
 
-**交给宿主加载**：`data.optionSource` 是一个由宿主解释的名字，渲染器按它调用 `loadOptions(request)`，宿主返回选项数组或它的 Promise。表单建好时加载一次全部带选项来源的字段。
+**交给宿主加载**：`data.optionSource` 是一个由宿主解释的名字，渲染器按它调用 `loadOptions(request)`，宿主返回选项数组或它的 Promise。表单建好时加载一次全部带选项来源的字段；之后新出现的字段（子表、子表单加的行，或整份赋值多出来的行）各自加载一次，已有的行不重复加载，删行、挪行时选项跟着行走。
 
 <<< @/examples/demos/purchase.ts#load
 

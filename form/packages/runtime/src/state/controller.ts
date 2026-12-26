@@ -47,7 +47,7 @@ export interface FormControllerOptions {
   readonly variables?: Readonly<Record<string, unknown>>
   /** 初始数据，叠在 schema 的初始值之上；也是 `reset` 与 `isDirty` 最初的基准。 */
   readonly values?: Readonly<Record<string, JsonValue>>
-  /** 选项加载函数；有字段带选项来源时，`reloadOptions` 需要它。 */
+  /** 选项加载函数；有字段带选项来源时，`reloadOptions` 需要它。之后新出现的字段实例（如新加的行）用它自动加载。 */
   readonly loadOptions?: OptionLoader
 }
 
@@ -134,15 +134,16 @@ export interface FormController {
   readonly setDisabled: (target: FormTarget, disabled: boolean | null) => void
   /** 强制只读：`true` / `false` 强制，`null` 撤销强制。 */
   readonly setReadOnly: (target: FormTarget, readOnly: boolean | null) => void
-  /** 列表容器的行：新增、删除、移动。行级的强制设定、选项与校验进度跟着行走。 */
+  /** 列表容器的行：新增、删除、移动。行级的强制设定、选项与校验进度跟着行走；提供了加载函数时，新行里带选项来源的字段自动加载一次。 */
   readonly addRow: (listPath: JsonPath, options?: AddRowOptions) => void
   /** 删掉列表容器的第 `index` 行（从 0 起）。 */
   readonly removeRow: (listPath: JsonPath, index: number) => void
   /** 把列表容器的第 `from` 行移到第 `to` 行（从 0 起）。 */
   readonly moveRow: (listPath: JsonPath, from: number, to: number) => void
   /**
-   * 重新加载选项：不给目标时加载全部带选项来源的字段实例。
-   * 提供了加载函数时，选项依赖的值一变（改值、整份替换、重置、联动赋值），依赖它的字段实例会自动重新加载。
+   * 重新加载选项：不给目标时加载全部带选项来源的字段实例；创建控制器时就在的字段由宿主调它加载第一次。
+   * 提供了加载函数时，之后新出现的字段实例（加行、整份替换多出来的行）自动加载一次；
+   * 选项依赖的值一变（改值、整份替换、重置、联动赋值），依赖它的字段实例自动重新加载。
    */
   readonly reloadOptions: (target?: FormTarget) => Promise<void>
   /**
@@ -202,6 +203,8 @@ class Controller implements FormController {
   private readonly optionStates = new Map<string, OptionsState>()
   private readonly optionRequests = new Map<string, number>()
   private readonly optionQueries = new Map<string, string>()
+  /** 有加载函数时，每个带选项来源的字段实例上一次看到的依赖值；没有记录的实例是新出现的。 */
+  private readonly optionInputs = new Map<string, readonly JsonValue[]>()
   private readonly listeners = new Set<(event: FormEvent) => void>()
   private requestCounter = 0
   private disposed = false
@@ -221,6 +224,7 @@ class Controller implements FormController {
     this.initial = normalizeScope(this.document.children, options.values ?? {}, [], this.defaults, this.registry)
     this.values = cloneJson(this.initial)
     this.refresh()
+    this.takeStaleOptions()
   }
 
   private alive(): void {
@@ -294,6 +298,7 @@ class Controller implements FormController {
     const before = { values: this.values, states: this.states, issues: this.issues, options: new Map(this.optionStates) }
     mutate()
     this.refresh()
+    this.dropGoneOptions()
     const events: FormEvent[] = []
     const values = changedJsonPaths(before.values, this.values)
     if (values.length > 0)
@@ -308,22 +313,49 @@ class Controller implements FormController {
     if (options.length > 0)
       events.push({ type: 'options', keys: options })
     this.emit(events)
-    const dependents = this.loader === undefined ? [] : this.dependentsOf(values)
-    if (dependents.length > 0)
-      void this.load(dependents.map(item => item.key))
+    const stale = values.length === 0 ? [] : this.takeStaleOptions()
+    if (stale.length > 0)
+      void this.load(stale)
   }
 
-  /** 带选项来源且声明了依赖的字段实例。 */
-  private dependentInstances(): { key: string, node: FieldNode, path: JsonPath, dependencies: JsonPath[] }[] {
+  /** 丢弃已经不在的字段实例的选项状态、请求、搜索串与依赖值。 */
+  private dropGoneOptions(): void {
+    for (const store of [this.optionStates, this.optionRequests, this.optionQueries, this.optionInputs]) {
+      for (const key of store.keys()) {
+        if (!this.states.has(key))
+          store.delete(key)
+      }
+    }
+  }
+
+  /**
+   * 要加载选项的字段实例：新出现、还没人加载过的，与依赖值变了的；随后把各实例的依赖值记成现在的。
+   * 没有加载函数时总是空的。
+   */
+  private takeStaleOptions(): string[] {
+    if (this.loader === undefined)
+      return []
+    const out: string[] = []
+    for (const { key, dependencies } of this.sourcedInstances()) {
+      const inputs = dependencies.map(path => this.read(path) ?? null)
+      const seen = this.optionInputs.get(key)
+      if (seen === undefined ? !this.optionStates.has(key) : !jsonEquals(seen, inputs))
+        out.push(key)
+      this.optionInputs.set(key, inputs)
+    }
+    return out
+  }
+
+  /** 带选项来源的字段实例，连同它声明的依赖所在的路径。 */
+  private sourcedInstances(): { key: string, node: FieldNode, path: JsonPath, dependencies: JsonPath[] }[] {
     const out: { key: string, node: FieldNode, path: JsonPath, dependencies: JsonPath[] }[] = []
     for (const key of this.states.keys()) {
-      const node = findNode(this.document, parseInstanceKey(key).nodeId)?.node
+      const { nodeId, rowPath } = parseInstanceKey(key)
+      const node = findNode(this.document, nodeId)?.node
       if (node?.type !== 'field' || optionSourceOf(node) === undefined)
         continue
-      const keys = node.data.optionDependencies
-      if (!Array.isArray(keys) || keys.length === 0)
-        continue
-      const path = this.instancePath(node, parseInstanceKey(key).rowPath)
+      const path = this.instancePath(node, rowPath)
+      const keys = Array.isArray(node.data.optionDependencies) ? node.data.optionDependencies : []
       const dependencies = keys.flatMap((dependency) => {
         const found = typeof dependency === 'string' ? dependencyPath(this.document.children, path, dependency) : undefined
         return found === undefined ? [] : [found]
@@ -335,9 +367,7 @@ class Controller implements FormController {
 
   /** 依赖的值落在 changed 里的字段实例。 */
   private dependentsOf(changed: readonly JsonPath[]): { key: string, node: FieldNode, path: JsonPath }[] {
-    if (changed.length === 0)
-      return []
-    return this.dependentInstances().filter(item => item.dependencies.some(dependency => changed.some(path => isJsonPathPrefix(dependency, path) || isJsonPathPrefix(path, dependency))))
+    return this.sourcedInstances().filter(item => item.dependencies.some(dependency => changed.some(path => isJsonPathPrefix(dependency, path) || isJsonPathPrefix(path, dependency))))
   }
 
   /** 依赖变了的字段回到空值，并逐级带上依赖它们的字段。 */
@@ -567,7 +597,7 @@ class Controller implements FormController {
       const next = rebaseFormArrayPath(rowPath, list.rowPath, mutation) as readonly number[] | null
       return next === null ? null : instanceKey(nodeId, next)
     }
-    for (const store of [this.overrides, this.optionStates, this.optionRequests, this.optionQueries] as Map<string, unknown>[]) {
+    for (const store of [this.overrides, this.optionStates, this.optionRequests, this.optionQueries, this.optionInputs] as Map<string, unknown>[]) {
       const entries = [...store]
       store.clear()
       for (const [key, value] of entries) {
@@ -699,6 +729,15 @@ class Controller implements FormController {
     return cloneJson(items as never)
   }
 
+  /** 一次请求所属的字段实例现在的键：加载途中行号变了就是新的键；已有更新的请求或行被删掉时为 `undefined`。 */
+  private requestKey(ticket: number): string | undefined {
+    for (const [key, latest] of this.optionRequests) {
+      if (latest === ticket)
+        return key
+    }
+    return undefined
+  }
+
   /** 加载一组字段实例的选项。 */
   private async load(keys: readonly string[]): Promise<void> {
     if (keys.length === 0)
@@ -718,7 +757,7 @@ class Controller implements FormController {
       return { key, node, ticket, run: Promise.resolve().then(() => loader(request)) }
     })
     this.emit([{ type: 'options', keys: pending.map(item => item.key) }])
-    await Promise.all(pending.map(async ({ key, node, ticket, run }) => {
+    await Promise.all(pending.map(async ({ node, ticket, run }) => {
       let next: OptionsState
       try {
         const items = await run
@@ -727,7 +766,8 @@ class Controller implements FormController {
       catch {
         next = { status: 'error', items: [] }
       }
-      if (this.disposed || this.optionRequests.get(key) !== ticket)
+      const key = this.requestKey(ticket)
+      if (this.disposed || key === undefined)
         return
       this.optionStates.set(key, next)
       this.emit([{ type: 'options', keys: [key] }])

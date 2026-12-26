@@ -24,6 +24,11 @@ function sample() {
   return { document: documentOf([level, city, region, lines, name]), level, city, region, product }
 }
 
+/** 等同步返回的加载结果写进选项状态。 */
+function settle(): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve))
+}
+
 async function rejection(run: () => Promise<unknown>): Promise<string> {
   try {
     await run()
@@ -180,21 +185,30 @@ describe('选项', () => {
     controller.removeRow(['lines'], 0)
     expect(controller.getOptions(['lines', 0, 'product']).items).toEqual([{ value: '1', label: 'row' }])
     controller.addRow(['lines'], { index: 0 })
-    expect(controller.getOptions(['lines', 0, 'product']).status).toBe('idle')
+    expect(controller.getOptions(['lines', 0, 'product'])).toEqual({ status: 'loading', items: [] })
     expect(controller.getOptions(['lines', 1, 'product']).items).toEqual([{ value: '1', label: 'row' }])
   })
 
-  it('行操作只在行级选项确实挪动时发出 options 通知', async () => {
-    const { document } = sample()
+  it('行操作只在行级选项确实挪动时发出 options 通知，新行的加载另发一次', async () => {
+    const { document, product } = sample()
+    const silent = createFormController({ document, values: { lines: [{ product: null }] } })
+    const types: string[] = []
+    silent.subscribe(event => types.push(event.type))
+    silent.addRow(['lines'])
+    expect(types).toEqual(['values', 'states'])
     const controller = createFormController({ document, values: { lines: [{ product: null }] }, loadOptions: () => [] })
-    const events: string[] = []
-    controller.subscribe(event => events.push(event.type))
-    controller.addRow(['lines'])
-    expect(events).toEqual(['values', 'states'])
     await controller.reloadOptions()
-    events.length = 0
+    const keys: (readonly string[])[] = []
+    controller.subscribe((event) => {
+      if (event.type === 'options')
+        keys.push(event.keys)
+    })
+    controller.addRow(['lines'])
+    expect(keys).toEqual([[`${product.id}#1`]])
+    await settle()
+    keys.length = 0
     controller.addRow(['lines'], { index: 0 })
-    expect(events).toEqual(['values', 'states', 'options'])
+    expect(keys).toEqual([[`${product.id}#0`, `${product.id}#1`, `${product.id}#2`], [`${product.id}#0`]])
   })
 
   it('销毁后晚到的结果被丢弃', async () => {
@@ -206,6 +220,140 @@ describe('选项', () => {
     pending.resolve([{ value: 'x', label: 'x' }])
     await run
     expect(() => controller.getOptions(city.id)).toThrow(FormRuntimeError)
+  })
+})
+
+describe('新出现的字段实例自动加载选项', () => {
+  function rows(values: Record<string, never[] | { product: string | null }[]>) {
+    const { document, city } = sample()
+    const paths: string[] = []
+    const controller = createFormController({
+      document,
+      values,
+      loadOptions: (request) => {
+        paths.push(request.path.join('/'))
+        return [{ value: `v${paths.length}`, label: '项' }]
+      },
+    })
+    const items = (index: number) => controller.getOptions(['lines', index, 'product'])
+    return { controller, city, paths, items }
+  }
+
+  it('加行只加载新行，已有的行不重复加载', async () => {
+    const { controller, paths, items } = rows({ lines: [{ product: null }] })
+    await controller.reloadOptions()
+    const first = items(0)
+    paths.length = 0
+    controller.addRow(['lines'])
+    expect(items(1)).toEqual({ status: 'loading', items: [] })
+    await settle()
+    expect(paths).toEqual(['lines/1/product'])
+    expect(items(1).status).toBe('ready')
+    expect(items(0)).toBe(first)
+    controller.addRow(['lines'], { index: 0 })
+    await settle()
+    expect(paths).toEqual(['lines/1/product', 'lines/0/product'])
+    expect(items(1)).toBe(first)
+  })
+
+  it('整份赋值与重置只加载多出来的行；行数变少时多余的状态丢弃，再多出来时重新加载', async () => {
+    const { controller, paths, items } = rows({ lines: [{ product: null }] })
+    await controller.reloadOptions()
+    const first = items(0)
+    paths.length = 0
+    controller.setFormData({ lines: [{ product: 'a' }, { product: 'b' }, { product: null }] })
+    await settle()
+    expect(paths).toEqual(['lines/1/product', 'lines/2/product'])
+    expect(items(0)).toBe(first)
+    controller.reset()
+    paths.length = 0
+    controller.setValue(['lines'], [{ product: null }, { product: null }])
+    expect(items(1)).toEqual({ status: 'loading', items: [] })
+    await settle()
+    expect(paths).toEqual(['lines/1/product'])
+  })
+
+  it('删行后再加行，新行重新加载，留下的行照旧', async () => {
+    const { controller, paths, items } = rows({ lines: [{ product: null }, { product: null }] })
+    await controller.reloadOptions()
+    const second = items(1)
+    paths.length = 0
+    controller.removeRow(['lines'], 0)
+    await settle()
+    expect(paths).toEqual([])
+    expect(items(0)).toBe(second)
+    controller.addRow(['lines'])
+    expect(items(1)).toEqual({ status: 'loading', items: [] })
+    await settle()
+    expect(paths).toEqual(['lines/1/product'])
+    expect(items(0)).toBe(second)
+  })
+
+  it('加载途中挪行、删行：结果落到这一行现在的位置，被删的行丢弃', async () => {
+    const { document } = sample()
+    const pending = new Map<string, ReturnType<typeof deferred<readonly OptionItem[]>>>()
+    const controller = createFormController({
+      document,
+      values: { lines: [] },
+      loadOptions: (request) => {
+        const result = deferred<readonly OptionItem[]>()
+        pending.set(request.path.join('/'), result)
+        return result.promise
+      },
+    })
+    for (let index = 0; index < 3; index += 1)
+      controller.addRow(['lines'])
+    await settle()
+    controller.moveRow(['lines'], 2, 0)
+    controller.removeRow(['lines'], 1)
+    for (const [path, result] of pending)
+      result.resolve([{ value: path, label: path }])
+    await settle()
+    expect([0, 1].map(index => controller.getOptions(['lines', index, 'product']))).toEqual([
+      { status: 'ready', items: [{ value: 'lines/2/product', label: 'lines/2/product' }] },
+      { status: 'ready', items: [{ value: 'lines/1/product', label: 'lines/1/product' }] },
+    ])
+  })
+
+  it('一起出现的内层行各自加载', async () => {
+    const { registry, ids } = setup()
+    const product = field(registry, ids, 'select', 'product', { data: { optionSource: 'products' } })
+    const inner = container(registry, ids, 'subtable', [product], { key: 'inner' })
+    const outer = container(registry, ids, 'subform', [inner], { key: 'outer' })
+    const paths: string[] = []
+    const controller = createFormController({
+      document: documentOf([outer]),
+      loadOptions: (request) => {
+        paths.push(request.path.join('/'))
+        return []
+      },
+    })
+    controller.addRow(['outer'], { values: { inner: [{ product: null }, { product: null }] } })
+    await settle()
+    expect(paths).toEqual(['outer/0/inner/0/product', 'outer/0/inner/1/product'])
+  })
+
+  it('建好时就在的字段由宿主调 reloadOptions 加载，改别的值不会带出它们；没有加载函数时新行停在 idle', async () => {
+    const { controller, city, paths } = rows({ lines: [{ product: null }] })
+    controller.setValue(['name'], 'x')
+    await settle()
+    expect(paths).toEqual([])
+    expect(controller.getOptions(city.id).status).toBe('idle')
+    const { document } = sample()
+    const silent = createFormController({ document })
+    silent.addRow(['lines'])
+    expect(silent.getOptions(['lines', 0, 'product'])).toEqual({ status: 'idle', items: [] })
+  })
+
+  it('订阅者在通知里已经要求加载新行时不再加载第二次', async () => {
+    const { controller, paths } = rows({ lines: [] })
+    controller.subscribe((event) => {
+      if (event.type === 'values')
+        void controller.reloadOptions(['lines', 0, 'product'])
+    })
+    controller.addRow(['lines'])
+    await settle()
+    expect(paths).toEqual(['lines/0/product'])
   })
 })
 
@@ -263,6 +411,26 @@ describe('选项依赖', () => {
     await Promise.resolve()
     await Promise.resolve()
     expect(requests.filter(request => request.nodeId === rowCity.id).map(request => request.path)).toEqual([['lines', 1, 'rowCity']])
+  })
+
+  it('加行、挪行时依赖值没变的行不重新加载', async () => {
+    const { document } = cascade()
+    const paths: string[] = []
+    const controller = createFormController({
+      document,
+      values: { lines: [{ province: 'zj', rowCity: 'hz' }, { province: null, rowCity: null }] },
+      loadOptions: (request) => {
+        paths.push(request.path.join('/'))
+        return []
+      },
+    })
+    await controller.reloadOptions()
+    paths.length = 0
+    controller.addRow(['lines'], { index: 0 })
+    controller.moveRow(['lines'], 0, 2)
+    controller.removeRow(['lines'], 0)
+    await settle()
+    expect(paths).toEqual(['lines/0/rowCity'])
   })
 
   it('整份替换与重置只重新加载，不清空依赖它的字段；没有加载函数时什么也不做', async () => {

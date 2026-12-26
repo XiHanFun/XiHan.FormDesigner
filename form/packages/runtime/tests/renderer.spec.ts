@@ -804,6 +804,25 @@ describe('<xh-form-renderer>：控件状态', () => {
     expect([calls, element.error]).toEqual([2, undefined])
   })
 
+  it('子表加一行后，新行里带选项来源的下拉自动取到选项，已有的行不再取', async () => {
+    const { registry, ids } = setup()
+    const bank = field(registry, ids, 'select', 'bank', { data: { optionSource: 'banks' } })
+    const paths: string[] = []
+    const renderer = await mount((element) => {
+      element.values = { rows: [{ bank: null }] }
+      element.loadOptions = (request) => {
+        paths.push(request.path.join('/'))
+        return [{ value: 'icbc', label: '工商银行' }]
+      }
+      element.schema = documentOf([container(registry, ids, 'subtable', [bank], { key: 'rows' })])
+    })
+    const collection = (row: number) => (group(renderer, ['rows', row, 'bank']).querySelector('xh-select') as HTMLElement & { collection?: unknown[] }).collection
+    await vi.waitFor(() => expect(collection(0)).toEqual([{ value: 'icbc', label: '工商银行' }]))
+    renderer.controller!.addRow(['rows'])
+    await vi.waitFor(() => expect(collection(1)).toEqual([{ value: 'icbc', label: '工商银行' }]))
+    expect(paths).toEqual(['rows/0/bank', 'rows/1/bank'])
+  })
+
   it('数字字段的占位文字写成 xh-number-field 的 placeholder，值为空时输入框显示它', async () => {
     const { registry, ids } = setup()
     const node = field(registry, ids, 'number', 'amount')
