@@ -75,9 +75,9 @@ export interface FormClipboard {
 export type FormRuleInit = ValidationRule extends infer R ? R extends ValidationRule ? Omit<R, 'id'> : never : never
 
 /** 编辑模型的变化：文档变化带上历史变化的种类与实际应用的操作；选择变化带上新的选择。 */
-export type FormEditorChange
-  = | { readonly kind: 'document', readonly cause: HistoryChangeKind, readonly document: FormDocument, readonly operations: readonly FormOperation[] }
-    | { readonly kind: 'selection', readonly selection: FormSelection }
+export type FormEditorChange =
+  | { readonly kind: 'document', readonly cause: HistoryChangeKind, readonly document: FormDocument, readonly operations: readonly FormOperation[] }
+  | { readonly kind: 'selection', readonly selection: FormSelection }
 
 /** 创建编辑模型的选项。 */
 export interface FormEditorOptions {

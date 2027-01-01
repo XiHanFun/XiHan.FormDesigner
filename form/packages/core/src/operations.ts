@@ -22,23 +22,23 @@ export type RuleList = 'validation' | 'linkage'
  * `replaceDocument` 整份换上另一份文档（如在 JSON 编辑框里改完应用），逆操作是换回原来那一份；换上的文档只查形状与 id 不重复，
  * 内容由调用方先用 `validateDocument` 校验。
  */
-export type FormOperation
-  = | { readonly type: 'insertNode', readonly parent: string | null, readonly index: number, readonly node: FormNode }
-    | { readonly type: 'removeNode', readonly nodeId: string }
-    | { readonly type: 'moveNode', readonly nodeId: string, readonly parent: string | null, readonly index: number }
-    | { readonly type: 'setProperty', readonly nodeId: string, readonly group: PropertyGroup, readonly name: string, readonly value?: JsonValue }
-    | { readonly type: 'setRegionProperty', readonly regionId: string, readonly name: string, readonly value?: JsonValue }
-    | { readonly type: 'setSetting', readonly name: string, readonly value?: JsonValue }
-    | { readonly type: 'setKey', readonly nodeId: string, readonly key: string }
-    | { readonly type: 'insertRule', readonly nodeId: string, readonly list: RuleList, readonly index: number, readonly rule: ValidationRule | LinkageRule }
-    | { readonly type: 'removeRule', readonly nodeId: string, readonly list: RuleList, readonly ruleId: string }
-    | { readonly type: 'replaceRule', readonly nodeId: string, readonly list: RuleList, readonly rule: ValidationRule | LinkageRule }
-    | { readonly type: 'moveRule', readonly nodeId: string, readonly list: RuleList, readonly ruleId: string, readonly index: number }
-    | { readonly type: 'insertRegion', readonly containerId: string, readonly index: number, readonly region: Region }
-    | { readonly type: 'removeRegion', readonly regionId: string }
-    | { readonly type: 'moveRegion', readonly regionId: string, readonly index: number }
-    | { readonly type: 'setExtensionData', readonly nodeId: string | null, readonly id: string, readonly data?: JsonObject }
-    | { readonly type: 'replaceDocument', readonly document: FormDocument }
+export type FormOperation =
+  | { readonly type: 'insertNode', readonly parent: string | null, readonly index: number, readonly node: FormNode }
+  | { readonly type: 'removeNode', readonly nodeId: string }
+  | { readonly type: 'moveNode', readonly nodeId: string, readonly parent: string | null, readonly index: number }
+  | { readonly type: 'setProperty', readonly nodeId: string, readonly group: PropertyGroup, readonly name: string, readonly value?: JsonValue }
+  | { readonly type: 'setRegionProperty', readonly regionId: string, readonly name: string, readonly value?: JsonValue }
+  | { readonly type: 'setSetting', readonly name: string, readonly value?: JsonValue }
+  | { readonly type: 'setKey', readonly nodeId: string, readonly key: string }
+  | { readonly type: 'insertRule', readonly nodeId: string, readonly list: RuleList, readonly index: number, readonly rule: ValidationRule | LinkageRule }
+  | { readonly type: 'removeRule', readonly nodeId: string, readonly list: RuleList, readonly ruleId: string }
+  | { readonly type: 'replaceRule', readonly nodeId: string, readonly list: RuleList, readonly rule: ValidationRule | LinkageRule }
+  | { readonly type: 'moveRule', readonly nodeId: string, readonly list: RuleList, readonly ruleId: string, readonly index: number }
+  | { readonly type: 'insertRegion', readonly containerId: string, readonly index: number, readonly region: Region }
+  | { readonly type: 'removeRegion', readonly regionId: string }
+  | { readonly type: 'moveRegion', readonly regionId: string, readonly index: number }
+  | { readonly type: 'setExtensionData', readonly nodeId: string | null, readonly id: string, readonly data?: JsonObject }
+  | { readonly type: 'replaceDocument', readonly document: FormDocument }
 
 /** 操作的结果：新文档与逆操作；没有带来变化时返回同一个文档、逆操作为空。 */
 export interface OperationResult {
@@ -47,21 +47,21 @@ export interface OperationResult {
 }
 
 /** 编辑操作的错误码。 */
-export type FormOperationErrorCode
-  = | 'XH_FORM_OP_UNKNOWN_TYPE'
-    | 'XH_FORM_OP_INVALID_PAYLOAD'
-    | 'XH_FORM_OP_NODE_NOT_FOUND'
-    | 'XH_FORM_OP_REGION_NOT_FOUND'
-    | 'XH_FORM_OP_RULE_NOT_FOUND'
-    | 'XH_FORM_OP_NOT_A_CONTAINER'
-    | 'XH_FORM_OP_NO_KEY'
-    | 'XH_FORM_OP_NO_RULE_LIST'
-    | 'XH_FORM_OP_INDEX_OUT_OF_RANGE'
-    | 'XH_FORM_OP_DUPLICATE_ID'
-    | 'XH_FORM_OP_CYCLE'
-    | 'XH_FORM_OP_NOT_A_TABLE'
-    | 'XH_FORM_OP_INVALID_MERGE'
-    | 'XH_FORM_OP_INVALID_SPLIT'
+export type FormOperationErrorCode =
+  | 'XH_FORM_OP_UNKNOWN_TYPE'
+  | 'XH_FORM_OP_INVALID_PAYLOAD'
+  | 'XH_FORM_OP_NODE_NOT_FOUND'
+  | 'XH_FORM_OP_REGION_NOT_FOUND'
+  | 'XH_FORM_OP_RULE_NOT_FOUND'
+  | 'XH_FORM_OP_NOT_A_CONTAINER'
+  | 'XH_FORM_OP_NO_KEY'
+  | 'XH_FORM_OP_NO_RULE_LIST'
+  | 'XH_FORM_OP_INDEX_OUT_OF_RANGE'
+  | 'XH_FORM_OP_DUPLICATE_ID'
+  | 'XH_FORM_OP_CYCLE'
+  | 'XH_FORM_OP_NOT_A_TABLE'
+  | 'XH_FORM_OP_INVALID_MERGE'
+  | 'XH_FORM_OP_INVALID_SPLIT'
 
 /** 编辑操作无法应用时抛出；`message` 就是错误码，不带文案。 */
 export class FormOperationError extends Error {

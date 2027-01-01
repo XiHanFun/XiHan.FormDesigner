@@ -23,21 +23,21 @@ import type { FormSchemaIssue } from '@xihan-form/core'
  * - `XH_FORM_RT_NOT_READY`：渲染器还没有可用的控制器（没给模板，或模板无效）。
  * - `XH_FORM_RT_NO_RENDERER`：渲染器找不到某个种类的渲染方式，`data.kind` 是种类名。
  */
-export type FormRuntimeErrorCode
-  = | 'XH_FORM_RT_INVALID_DOCUMENT'
-    | 'XH_FORM_RT_NO_ENGINE'
-    | 'XH_FORM_RT_UNKNOWN_NODE'
-    | 'XH_FORM_RT_UNKNOWN_PATH'
-    | 'XH_FORM_RT_INVALID_VALUE'
-    | 'XH_FORM_RT_NOT_A_LIST'
-    | 'XH_FORM_RT_INDEX_OUT_OF_RANGE'
-    | 'XH_FORM_RT_NO_OPTIONS'
-    | 'XH_FORM_RT_NO_OPTION_LOADER'
-    | 'XH_FORM_RT_NO_OPTION_SOURCE'
-    | 'XH_FORM_RT_INVALID_OPTIONS'
-    | 'XH_FORM_RT_DISPOSED'
-    | 'XH_FORM_RT_NOT_READY'
-    | 'XH_FORM_RT_NO_RENDERER'
+export type FormRuntimeErrorCode =
+  | 'XH_FORM_RT_INVALID_DOCUMENT'
+  | 'XH_FORM_RT_NO_ENGINE'
+  | 'XH_FORM_RT_UNKNOWN_NODE'
+  | 'XH_FORM_RT_UNKNOWN_PATH'
+  | 'XH_FORM_RT_INVALID_VALUE'
+  | 'XH_FORM_RT_NOT_A_LIST'
+  | 'XH_FORM_RT_INDEX_OUT_OF_RANGE'
+  | 'XH_FORM_RT_NO_OPTIONS'
+  | 'XH_FORM_RT_NO_OPTION_LOADER'
+  | 'XH_FORM_RT_NO_OPTION_SOURCE'
+  | 'XH_FORM_RT_INVALID_OPTIONS'
+  | 'XH_FORM_RT_DISPOSED'
+  | 'XH_FORM_RT_NOT_READY'
+  | 'XH_FORM_RT_NO_RENDERER'
 
 /** 运行时错误；`message` 就是错误码。 */
 export class FormRuntimeError extends Error {

@@ -24,10 +24,10 @@ export interface CanvasHost {
 }
 
 /** 指针落点：节点、区域，或空白处。 */
-export type CanvasTarget
-  = | { readonly kind: 'node', readonly id: string }
-    | { readonly kind: 'region', readonly id: string }
-    | { readonly kind: 'blank' }
+export type CanvasTarget =
+  | { readonly kind: 'node', readonly id: string }
+  | { readonly kind: 'region', readonly id: string }
+  | { readonly kind: 'blank' }
 
 /** 画布上的一个放置位置。 */
 export interface CanvasDrop {

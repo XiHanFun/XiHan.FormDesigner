@@ -783,7 +783,7 @@ function valueIssueTable() {
         text = rendererText[returned.expression.name.text](...keys.map(key => `{${key}}`))
       }
       if (typeof text !== 'string')
-        throw new Error(`[gen-reference] ${child.expression.text} 的文案读不出来`)
+        throw new TypeError(`[gen-reference] ${child.expression.text} 的文案读不出来`)
       rows.push([code(child.expression.text, true), prose(text, true), keys.map(key => code(key, true)).join('、') || '—'])
     }
     ts.forEachChild(child, visit)

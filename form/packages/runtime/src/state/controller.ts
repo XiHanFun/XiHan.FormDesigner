@@ -70,11 +70,11 @@ export interface ValidationOutcome {
  * - `values` / `issues`：变化的数据路径；数组长度变了时报数组本身的路径。
  * - `states` / `options`：受影响的实例键（顶层节点就是节点 id，列表里的节点是 `id#行号`）。
  */
-export type FormEvent
-  = | { readonly type: 'values', readonly paths: readonly JsonPath[] }
-    | { readonly type: 'issues', readonly paths: readonly JsonPath[] }
-    | { readonly type: 'states', readonly keys: readonly string[] }
-    | { readonly type: 'options', readonly keys: readonly string[] }
+export type FormEvent =
+  | { readonly type: 'values', readonly paths: readonly JsonPath[] }
+  | { readonly type: 'issues', readonly paths: readonly JsonPath[] }
+  | { readonly type: 'states', readonly keys: readonly string[] }
+  | { readonly type: 'options', readonly keys: readonly string[] }
 
 /** 变更通知的种类。 */
 export type FormEventType = FormEvent['type']

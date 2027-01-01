@@ -20,24 +20,24 @@ import type { CommonIssueCode, SchemaIssue } from '@xihan-ui/designer-kit/schema
  * - `field.dependencyWithoutSource`：声明了选项依赖却没有选项来源；`field.unknownDependency`：依赖的键在所在作用域及其外层都找不到；
  *   `field.selfDependency`：依赖指向字段自己。
  */
-export type FormSchemaProductCode
-  = | 'document.unsupportedVersion'
-    | 'document.tooDeep'
-    | 'node.unknownKind'
-    | 'node.kindTypeMismatch'
-    | 'region.childNotAllowed'
-    | 'table.cellOutOfBounds'
-    | 'table.cellOverlap'
-    | 'table.cellGap'
-    | 'rule.notApplicable'
-    | 'rule.boundsMissing'
-    | 'rule.invalidRange'
-    | 'rule.invalidPattern'
-    | 'linkage.actionNotApplicable'
-    | 'expression.invalid'
-    | 'field.dependencyWithoutSource'
-    | 'field.unknownDependency'
-    | 'field.selfDependency'
+export type FormSchemaProductCode =
+  | 'document.unsupportedVersion'
+  | 'document.tooDeep'
+  | 'node.unknownKind'
+  | 'node.kindTypeMismatch'
+  | 'region.childNotAllowed'
+  | 'table.cellOutOfBounds'
+  | 'table.cellOverlap'
+  | 'table.cellGap'
+  | 'rule.notApplicable'
+  | 'rule.boundsMissing'
+  | 'rule.invalidRange'
+  | 'rule.invalidPattern'
+  | 'linkage.actionNotApplicable'
+  | 'expression.invalid'
+  | 'field.dependencyWithoutSource'
+  | 'field.unknownDependency'
+  | 'field.selfDependency'
 
 /** 模板结构问题的问题码：通用问题码加表单专属问题码。 */
 export type FormSchemaIssueCode = CommonIssueCode | FormSchemaProductCode
@@ -56,19 +56,19 @@ export type FormSchemaIssue = SchemaIssue<FormSchemaIssueCode | (string & {})>
  * - `XH_FORM_INVALID_PATTERN`：校验时正则编译不过。
  * - `XH_FORM_EXPRESSION_FAILED`：求值失败；`XH_FORM_CONDITION_NOT_BOOLEAN`：条件结果不是布尔或 null。
  */
-export type FormIssueCode
-  = | 'XH_FORM_INVALID_PATTERN'
-    | 'XH_FORM_VALUE_REQUIRED'
-    | 'XH_FORM_VALUE_NOT_ACCEPTED'
-    | 'XH_FORM_VALUE_TOO_SHORT'
-    | 'XH_FORM_VALUE_TOO_LONG'
-    | 'XH_FORM_VALUE_TOO_SMALL'
-    | 'XH_FORM_VALUE_TOO_LARGE'
-    | 'XH_FORM_VALUE_PATTERN_MISMATCH'
-    | 'XH_FORM_VALUE_EXPRESSION_FALSE'
-    | 'XH_FORM_VALUE_TYPE_MISMATCH'
-    | 'XH_FORM_EXPRESSION_FAILED'
-    | 'XH_FORM_CONDITION_NOT_BOOLEAN'
+export type FormIssueCode =
+  | 'XH_FORM_INVALID_PATTERN'
+  | 'XH_FORM_VALUE_REQUIRED'
+  | 'XH_FORM_VALUE_NOT_ACCEPTED'
+  | 'XH_FORM_VALUE_TOO_SHORT'
+  | 'XH_FORM_VALUE_TOO_LONG'
+  | 'XH_FORM_VALUE_TOO_SMALL'
+  | 'XH_FORM_VALUE_TOO_LARGE'
+  | 'XH_FORM_VALUE_PATTERN_MISMATCH'
+  | 'XH_FORM_VALUE_EXPRESSION_FALSE'
+  | 'XH_FORM_VALUE_TYPE_MISMATCH'
+  | 'XH_FORM_EXPRESSION_FAILED'
+  | 'XH_FORM_CONDITION_NOT_BOOLEAN'
 
 /** 问题附带的定位数据：名字、数量、区间，不放文案。 */
 export type FormIssueData = Readonly<Record<string, string | number>>
